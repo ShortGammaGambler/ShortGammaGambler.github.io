@@ -393,6 +393,10 @@ footer{border-top:1px solid var(--qe-line);padding:30px 0 44px;background:rgba(2
 .foot-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px;margin-bottom:20px;}
 .foot-links{display:flex;flex-wrap:wrap;gap:22px;font-size:13px;font-weight:600;color:#33475F;}
 .foot-links a:hover{color:var(--qe-green-deep);}
+
+.foot-social{display:flex;flex-wrap:wrap;gap:14px;margin-top:12px;}
+.foot-social a{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:999px;border:1px solid rgba(255,255,255,.6);color:#6B7280;transition:all .2s;}
+.foot-social a:hover{background:#fff;color:#1FBF77;transform:translateY(-1px);box-shadow:0 4px 12px rgba(0,0,0,.15);}
 .legal{font-size:12px;line-height:1.68;color:var(--qe-slate-soft);max-width:92ch;}
 .legal strong{color:#3E5169;}
 .disclaimer-box{
@@ -532,6 +536,8 @@ html.dark .disc-foot{background:linear-gradient(158deg,#043D40 0%,#0A192F 60%,#0
 html.dark footer{background:rgba(5,11,17,.90);border-top-color:rgba(138,228,242,.12);}
 html.dark .foot-links{color:#CBD5E1;}
 html.dark .foot-links a:hover{color:#8AE4F2;}
+html.dark .foot-social a{border-color:rgba(255,255,255,.2);color:#A3B1BF;}
+html.dark .foot-social a:hover{background:rgba(255,255,255,.1);color:#8AE4F2;}
 html.dark .legal strong{color:#E2E8F0;}
 html.dark .disclaimer-box{background:rgba(245,130,31,.10);border-color:rgba(245,130,31,.26);color:#FCD39D;}
 html.dark .demo-flag{color:#FBBF24;background:rgba(245,130,31,.14);border-color:rgba(245,130,31,.30);}
@@ -1063,6 +1069,13 @@ html.dark .preview-thumb.is-active span{color:#8AE4F2;}
         <a href="#capabilities">Research</a>
         <a href="/risk-disclosure.html">Risk Disclosure</a>
         <a href="/app.html">Sign in</a>
+      </div>
+      <div class="foot-social">
+        <a href="https://www.linkedin.com/company/quantumedge-alpha" target="_blank" rel="noopener" aria-label="LinkedIn">LinkedIn</a>
+        <a href="https://discord.gg/quantumedge-alpha" target="_blank" rel="noopener" aria-label="Discord">Discord</a>
+        <a href="https://www.facebook.com/quantumedgealpha" target="_blank" rel="noopener" aria-label="Facebook">Facebook</a>
+        <a href="https://www.instagram.com/quantumedgealpha" target="_blank" rel="noopener" aria-label="Instagram">Instagram</a>
+        <a href="https://x.com/quantumedgealpha" target="_blank" rel="noopener" aria-label="X/Twitter">X</a>
       </div>
     </div>
 
@@ -1822,6 +1835,47 @@ html.dark .preview-thumb.is-active span{color:#8AE4F2;}
   else window.addEventListener('load', resize, { once: true });
   resize();
   start();
+})();
+</script>
+
+<style>
+#qe-easter-egg{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:rgba(5,11,17,.92);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .35s ease,visibility .35s ease;}
+#qe-easter-egg.show{opacity:1;visibility:visible;pointer-events:auto;}
+#qe-easter-egg .qe-ee-box{max-width:560px;margin:24px;background:linear-gradient(158deg,#0A192F,#050B11);border:1px solid rgba(138,228,242,.16);border-radius:26px;padding:34px;box-shadow:0 26px 80px rgba(0,0,0,.5);transform:translateY(12px);transition:transform .35s ease;text-align:center;}
+#qe-easter-egg.show .qe-ee-box{transform:translateY(0);}
+#qe-easter-egg h3{font-family:var(--qe-display);font-size:28px;letter-spacing:.12em;text-transform:uppercase;color:#8AE4F2;margin:0;}
+#qe-easter-egg p{margin-top:14px;font-size:16px;line-height:1.7;color:#CBD5E1;}
+#qe-easter-egg .qe-ee-sub{margin-top:8px;font-size:15px;color:#94A3B8;}
+#qe-easter-egg button{margin-top:24px;font-family:var(--qe-font);font-weight:700;font-size:15px;color:#050B11;background:linear-gradient(90deg,#1FBF77,#8AE4F2);border:0;border-radius:999px;padding:13px 26px;cursor:pointer;}
+</style>
+
+<div id="qe-easter-egg" role="dialog" aria-modal="true" aria-labelledby="qe-ee-title">
+  <div class="qe-ee-box">
+    <h3 id="qe-ee-title">🎉 You Found the Secret Signal 🎉</h3>
+    <p>You just cracked the QuantumEdge code. The market gods have blessed your cursor.</p>
+    <p class="qe-ee-sub">Secret signal: <strong>Buy low, sell high</strong> — or just enjoy the vibes.</p>
+    <button type="button" id="qe-ee-close">Catch me outside</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  var ee = document.getElementById('qe-easter-egg');
+  if(!ee) return;
+  var konami = ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
+  var keys = [];
+  window.addEventListener('keydown', function(e){
+    keys.push(e.key);
+    if(keys.length > 10) keys.shift();
+    if(keys.join(',') === konami.join(',')) {
+      ee.classList.add('show');
+      keys = [];
+    }
+  });
+  var btn = document.getElementById('qe-ee-close');
+  if(btn) {
+    btn.addEventListener('click', function(){ ee.classList.remove('show'); });
+  }
 })();
 </script>
 </body>
