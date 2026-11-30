@@ -1825,5 +1825,41 @@ html.dark .preview-thumb.is-active span{color:#8AE4F2;}
   start();
 })();
 </script>
+<script>
+(function(){
+  var konami = ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
+  var kIdx = 0, word = '', loading = false, taps = 0, lastTap = 0;
+  function launch(){
+    if(window.QuantumGalaga && window.QuantumGalaga.open){ window.QuantumGalaga.open(); return; }
+    window.__qeGalagaPendingOpen = true;
+    if(loading) return;
+    loading = true;
+    var s = document.createElement('script');
+    s.src = '/assets/galaga-egg.js';
+    s.defer = true;
+    document.head.appendChild(s);
+  }
+  document.addEventListener('keydown', function(e){
+    var el = document.activeElement;
+    if(el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable)) return;
+    var key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    if(key === konami[kIdx]){ kIdx++; if(kIdx === konami.length){ kIdx = 0; launch(); return; } }
+    else { kIdx = (key === konami[0]) ? 1 : 0; }
+    if(e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey){
+      word = (word + key).slice(-6);
+      if(word === 'galaga'){ word = ''; launch(); }
+    }
+  });
+  document.querySelectorAll('.brand').forEach(function(b){
+    b.addEventListener('click', function(e){
+      var now = Date.now();
+      if(now - lastTap < 650){ e.preventDefault(); taps++; }
+      else { taps = 1; }
+      lastTap = now;
+      if(taps >= 5){ taps = 0; lastTap = 0; e.preventDefault(); launch(); }
+    });
+  });
+})();
+</script>
 </body>
 </html>
