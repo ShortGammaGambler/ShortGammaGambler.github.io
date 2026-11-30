@@ -19,12 +19,24 @@
     slate: '#8A99AB'
   };
 
+  /* ---- 1981 Namco WSG 32-Sample 4-Bit ROM-Style Wavetables (0..15) ---- */
+  var WSG_TABLES = {
+    wSine:  [8,9,11,12,13,14,15,15,15,15,14,13,12,11,9,8,7,6,4,3,2,1,0,0,0,0,1,2,3,4,6,7],
+    wTri:   [8,9,10,11,12,13,14,15,14,13,12,11,10,9,8,7,6,5,4,3,2,1,0,1,2,3,4,5,6,7,8,8],
+    wOrgan: [8,12,15,14,11,13,15,12,9,11,14,12,8,5,2,4,7,11,13,10,6,3,1,3,6,4,1,0,2,5,7,8],
+    wPulse: [15,15,15,15,15,15,15,15,15,15,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+    wSaw:   [0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13,14,14,15,15],
+    wBuzz:  [15,13,2,14,12,1,15,10,4,13,11,3,14,8,2,12,9,1,13,7,0,11,6,1,10,5,0,9,4,1,8,3]
+  };
+
   var state = {
     open: false,
     raf: 0,
     lastTime: 0,
     muted: false,
     audioCtx: null,
+    masterGain: null,
+    waves: null,
     hiScore: 0,
     prevOverflow: '',
     overlay: null,
@@ -76,85 +88,312 @@
     document.head.appendChild(el);
   }
 
-  /* ---- Web Audio Retro Synth ---- */
+  /* ---- 1981 Namco WSG + 54XX Arcade Synthesizer ---- */
+  function makeWsgWave(ctx, samples32) {
+    var N = 32;
+    var HARM = 16;
+    var real = new Float32Array(HARM);
+    var imag = new Float32Array(HARM);
+    for (var k = 1; k < HARM; k++) {
+      var re = 0;
+      var im = 0;
+      for (var n = 0; n < N; n++) {
+        var v = (samples32[n] - 7.5) / 7.5;
+        var ang = (2 * Math.PI * k * n) / N;
+        re += v * Math.cos(ang);
+        im -= v * Math.sin(ang);
+      }
+      real[k] = (2 * re) / N;
+      imag[k] = (2 * im) / N;
+    }
+    return ctx.createPeriodicWave(real, imag, { disableNormalization: false });
+  }
+
+  function createLfsrBuffer(ctx, duration, clockHz) {
+    var sr = ctx.sampleRate || 44100;
+    var len = Math.max(1, Math.floor(sr * duration));
+    var buf = ctx.createBuffer(1, len, sr);
+    var data = buf.getChannelData(0);
+    var stepSamples = Math.max(1, Math.round(sr / (clockHz || 12000)));
+    var lfsr = 0x5A3D;
+    var cur = 0;
+    for (var i = 0; i < len; i++) {
+      if (i % stepSamples === 0) {
+        var bit = ((lfsr >> 0) ^ (lfsr >> 1)) & 1;
+        lfsr = (lfsr >> 1) | (bit << 14);
+        cur = (lfsr & 1) ? 1.0 : -1.0;
+      }
+      data[i] = cur;
+    }
+    return buf;
+  }
+
   function ensureAudio() {
     if (state.muted) return null;
-    if (!state.audioCtx) {
-      var AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return null;
-      try {
-        state.audioCtx = new AC();
-      } catch (e) {
-        return null;
+    try {
+      if (!state.audioCtx) {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        var ctx = new AC();
+        var comp = ctx.createDynamicsCompressor();
+        comp.threshold.value = -14;
+        comp.knee.value = 12;
+        comp.ratio.value = 6;
+        comp.attack.value = 0.003;
+        comp.release.value = 0.12;
+
+        var cab = ctx.createBiquadFilter();
+        cab.type = 'lowpass';
+        cab.frequency.value = 6200;
+        cab.Q.value = 0.7;
+
+        var master = ctx.createGain();
+        master.gain.value = state.muted ? 0 : 0.78;
+
+        comp.connect(cab);
+        cab.connect(master);
+        master.connect(ctx.destination);
+
+        state.audioCtx = ctx;
+        state.masterGain = comp;
+        state.outGain = master;
+        state.waves = {
+          wSine: makeWsgWave(ctx, WSG_TABLES.wSine),
+          wTri: makeWsgWave(ctx, WSG_TABLES.wTri),
+          wOrgan: makeWsgWave(ctx, WSG_TABLES.wOrgan),
+          wPulse: makeWsgWave(ctx, WSG_TABLES.wPulse),
+          wSaw: makeWsgWave(ctx, WSG_TABLES.wSaw),
+          wBuzz: makeWsgWave(ctx, WSG_TABLES.wBuzz)
+        };
       }
+      if (state.audioCtx && state.audioCtx.state === 'suspended') {
+        state.audioCtx.resume();
+      }
+      return state.audioCtx;
+    } catch (e) {
+      return null;
     }
-    if (state.audioCtx && state.audioCtx.state === 'suspended') {
-      try { state.audioCtx.resume(); } catch (e) {}
-    }
-    return state.audioCtx;
   }
 
-  function playTone(freqStart, freqEnd, dur, type, vol, delay) {
+  function wsgTone(waveName, fStart, fEnd, dur, vol, delay) {
     var ctx = ensureAudio();
-    if (!ctx) return;
-    var now = ctx.currentTime + (delay || 0);
-    var osc = ctx.createOscillator();
-    var gain = ctx.createGain();
-    osc.type = type || 'square';
-    osc.frequency.setValueAtTime(freqStart, now);
-    if (freqEnd !== freqStart) {
-      osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), now + dur);
-    }
-    gain.gain.setValueAtTime(vol || 0.08, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(now);
-    osc.stop(now + dur + 0.01);
+    if (!ctx || !state.masterGain || !state.waves) return;
+    try {
+      var now = ctx.currentTime + (delay || 0);
+      var osc = ctx.createOscillator();
+      var gain = ctx.createGain();
+      osc.setPeriodicWave(state.waves[waveName] || state.waves.wPulse);
+      osc.frequency.setValueAtTime(Math.max(24, fStart), now);
+      if (fEnd && fEnd !== fStart) {
+        osc.frequency.exponentialRampToValueAtTime(Math.max(24, fEnd), now + dur);
+      }
+      gain.gain.setValueAtTime(Math.max(0.0005, vol || 0.08), now);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+      osc.connect(gain);
+      gain.connect(state.masterGain);
+      osc.start(now);
+      osc.stop(now + dur + 0.015);
+    } catch (e) {}
   }
 
-  function playNoise(dur, vol) {
+  function wsgNote(waveName, freq, dur, vol, delay) {
     var ctx = ensureAudio();
-    if (!ctx) return;
-    var len = Math.max(1, Math.floor(ctx.sampleRate * dur));
-    var buf = ctx.createBuffer(1, len, ctx.sampleRate);
-    var data = buf.getChannelData(0);
-    for (var i = 0; i < len; i++) {
-      data[i] = (Math.random() * 2 - 1) * (1 - i / len);
-    }
-    var src = ctx.createBufferSource();
-    src.buffer = buf;
-    var filter = ctx.createBiquadFilter();
-    filter.type = 'lowpass';
-    filter.frequency.value = 900;
-    var gain = ctx.createGain();
-    gain.gain.setValueAtTime(vol || 0.14, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
-    src.connect(filter);
-    filter.connect(gain);
-    gain.connect(ctx.destination);
-    src.start();
+    if (!ctx || !state.masterGain || !state.waves) return;
+    try {
+      var now = ctx.currentTime + (delay || 0);
+      var osc = ctx.createOscillator();
+      var gain = ctx.createGain();
+      osc.setPeriodicWave(state.waves[waveName] || state.waves.wOrgan);
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.0005, now);
+      gain.gain.linearRampToValueAtTime(vol || 0.09, now + 0.006);
+      gain.gain.setValueAtTime(vol || 0.09, Math.max(now + 0.008, now + dur * 0.72));
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+      osc.connect(gain);
+      gain.connect(state.masterGain);
+      osc.start(now);
+      osc.stop(now + dur + 0.012);
+    } catch (e) {}
   }
+
+  function lfsrBurst(dur, clockHz, fStart, fEnd, filterType, q, vol, attack, delay) {
+    var ctx = ensureAudio();
+    if (!ctx || !state.masterGain) return;
+    try {
+      var now = ctx.currentTime + (delay || 0);
+      var src = ctx.createBufferSource();
+      src.buffer = createLfsrBuffer(ctx, dur + 0.02, clockHz);
+
+      var filter = ctx.createBiquadFilter();
+      filter.type = filterType || 'lowpass';
+      filter.Q.value = q || 1.2;
+      filter.frequency.setValueAtTime(fStart, now);
+      if (fEnd && fEnd !== fStart) {
+        filter.frequency.exponentialRampToValueAtTime(Math.max(30, fEnd), now + dur);
+      }
+
+      var gain = ctx.createGain();
+      var atk = attack || 0.005;
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(vol || 0.16, now + atk);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(state.masterGain);
+      src.start(now);
+      src.stop(now + dur + 0.02);
+    } catch (e) {}
+  }
+
+  /* B-flat Major frequencies for 1981 Galaga themes */
+  var NOTE = {
+    Bb2: 116.54, C3: 130.81, D3: 146.83, Eb3: 155.56, F3: 174.61, G3: 196.00, A3: 220.00,
+    Bb3: 233.08, C4: 261.63, D4: 293.66, Eb4: 311.13, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00,
+    Bb4: 466.16, C5: 523.25, D5: 587.33, Eb5: 622.25, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.00,
+    Bb5: 932.33, C6: 1046.50, D6: 1174.66
+  };
 
   var sfx = {
-    shoot: function () { playTone(920, 260, 0.09, 'square', 0.055); },
-    hit: function () { playTone(320, 140, 0.08, 'triangle', 0.09); playNoise(0.11, 0.09); },
-    bossHit: function () { playTone(520, 290, 0.07, 'sawtooth', 0.08); },
-    dive: function () { playTone(620, 220, 0.24, 'sine', 0.045); },
-    powerup: function () {
-      playTone(523, 659, 0.09, 'triangle', 0.09, 0);
-      playTone(659, 784, 0.09, 'triangle', 0.09, 0.07);
-      playTone(784, 1046, 0.14, 'triangle', 0.1, 0.14);
+    startFanfare: function () {
+      // 1981 Galaga Game Start Theme in Bb Major (~186 BPM, 3 WSG channels)
+      var s = 0.088;
+      var lead = [
+        [NOTE.F4, 1], [NOTE.Bb4, 1], [NOTE.D5, 1], [NOTE.F5, 1.5], [NOTE.D5, 1], [NOTE.Bb4, 1.5],
+        [NOTE.Eb5, 1], [NOTE.C5, 1], [NOTE.A4, 1], [NOTE.F4, 1.5],
+        [NOTE.D5, 1], [NOTE.Bb4, 1], [NOTE.G4, 1], [NOTE.E4, 1.5],
+        [NOTE.F4, 0.9], [NOTE.A4, 0.9], [NOTE.C5, 0.9], [NOTE.Eb5, 0.9], [NOTE.D5, 1.4], [NOTE.Bb4, 2.4]
+      ];
+      var harm = [
+        [NOTE.D4, 1], [NOTE.F4, 1], [NOTE.Bb4, 1], [NOTE.D5, 1.5], [NOTE.Bb4, 1], [NOTE.F4, 1.5],
+        [NOTE.C5, 1], [NOTE.A4, 1], [NOTE.F4, 1], [NOTE.C4, 1.5],
+        [NOTE.Bb4, 1], [NOTE.G4, 1], [NOTE.Eb4, 1], [NOTE.C4, 1.5],
+        [NOTE.C4, 0.9], [NOTE.F4, 0.9], [NOTE.A4, 0.9], [NOTE.C5, 0.9], [NOTE.Bb4, 1.4], [NOTE.F4, 2.4]
+      ];
+      var bass = [
+        [NOTE.Bb2, 2], [NOTE.F3, 2], [NOTE.Bb2, 1.5], [NOTE.F3, 1.5],
+        [NOTE.F3, 2.2], [NOTE.C3, 2.3],
+        [NOTE.Eb3, 2.2], [NOTE.C3, 2.3],
+        [NOTE.F3, 1.8], [NOTE.F3, 1.8], [NOTE.Bb2, 3.8]
+      ];
+      var t = 0;
+      for (var i = 0; i < lead.length; i++) {
+        wsgNote('wOrgan', lead[i][0], lead[i][1] * s * 0.88, 0.085, t);
+        wsgNote('wPulse', harm[i][0], harm[i][1] * s * 0.84, 0.052, t);
+        t += lead[i][1] * s;
+      }
+      var tb = 0;
+      for (var j = 0; j < bass.length; j++) {
+        wsgNote('wTri', bass[j][0], bass[j][1] * s * 0.88, 0.095, tb);
+        tb += bass[j][1] * s;
+      }
     },
-    playerDie: function () {
-      playNoise(0.45, 0.22);
-      playTone(220, 48, 0.42, 'sawtooth', 0.12);
+    stageStart: function () {
+      wsgNote('wPulse', NOTE.Bb4, 0.06, 0.07, 0);
+      wsgNote('wPulse', NOTE.Bb4, 0.06, 0.07, 0.09);
+      wsgNote('wOrgan', NOTE.D5, 0.08, 0.08, 0.18);
+      wsgNote('wOrgan', NOTE.F5, 0.14, 0.09, 0.27);
+      wsgNote('wTri', NOTE.Bb3, 0.20, 0.08, 0.18);
     },
     stageClear: function () {
-      var notes = [523, 659, 784, 1046];
+      var notes = [NOTE.Bb4, NOTE.D5, NOTE.F5, NOTE.Bb5, NOTE.D6];
       for (var i = 0; i < notes.length; i++) {
-        playTone(notes[i], notes[i], 0.11, 'square', 0.07, i * 0.09);
+        wsgNote('wOrgan', notes[i], i === 4 ? 0.24 : 0.09, 0.085, i * 0.08);
+        wsgNote('wTri', notes[i] * 0.5, i === 4 ? 0.24 : 0.09, 0.06, i * 0.08);
       }
+    },
+    shoot: function (dual) {
+      wsgTone('wSaw', 1340, 240, 0.095, 0.085, 0);
+      if (dual) {
+        wsgTone('wSaw', 1480, 270, 0.09, 0.065, 0.016);
+      }
+    },
+    dive: function () {
+      var ctx = ensureAudio();
+      if (!ctx || !state.masterGain || !state.waves) return;
+      try {
+        var now = ctx.currentTime;
+        var dur = 0.75;
+        var osc = ctx.createOscillator();
+        osc.setPeriodicWave(state.waves.wSaw);
+        osc.frequency.setValueAtTime(320, now);
+        osc.frequency.linearRampToValueAtTime(640, now + 0.26);
+        osc.frequency.linearRampToValueAtTime(180, now + dur);
+
+        var lfo = ctx.createOscillator();
+        lfo.type = 'sine';
+        lfo.frequency.value = 18;
+        var lfoGain = ctx.createGain();
+        lfoGain.gain.value = 78;
+        lfo.connect(lfoGain);
+        lfoGain.connect(osc.frequency);
+
+        var gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.065, now + 0.06);
+        gain.gain.setValueAtTime(0.065, now + dur - 0.14);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+
+        osc.connect(gain);
+        gain.connect(state.masterGain);
+        lfo.start(now);
+        osc.start(now);
+        lfo.stop(now + dur + 0.02);
+        osc.stop(now + dur + 0.02);
+      } catch (e) {}
+    },
+    bossHit: function () {
+      wsgTone('wPulse', 1046.5, 988, 0.085, 0.08, 0);
+      wsgTone('wPulse', 1568, 1480, 0.085, 0.055, 0.008);
+    },
+    hit: function (isBoss) {
+      if (isBoss) {
+        wsgTone('wBuzz', 440, 82, 0.24, 0.09, 0);
+        wsgTone('wTri', 220, 58, 0.24, 0.075, 0);
+        lfsrBurst(0.34, 11500, 900, 90, 'lowpass', 1.5, 0.20, 0.008, 0);
+      } else {
+        wsgTone('wBuzz', 560, 115, 0.09, 0.075, 0);
+        lfsrBurst(0.13, 13500, 1250, 220, 'bandpass', 1.2, 0.14, 0.004, 0);
+      }
+    },
+    playerDie: function () {
+      lfsrBurst(0.82, 10500, 780, 65, 'lowpass', 1.4, 0.28, 0.06, 0);
+      wsgTone('wSine', 140, 34, 0.72, 0.14, 0);
+      wsgTone('wBuzz', 240, 44, 0.55, 0.08, 0.03);
+    },
+    powerup: function () {
+      var notes = [NOTE.Bb4, NOTE.D5, NOTE.F5, NOTE.A5, NOTE.C6];
+      for (var i = 0; i < notes.length; i++) {
+        wsgNote('wOrgan', notes[i], 0.10, 0.08, i * 0.055);
+        wsgNote('wTri', notes[i] * 0.5, 0.10, 0.055, i * 0.055);
+      }
+    },
+    shieldUp: function () {
+      wsgNote('wOrgan', NOTE.F4, 0.08, 0.075, 0);
+      wsgNote('wOrgan', NOTE.C5, 0.08, 0.08, 0.06);
+      wsgNote('wOrgan', NOTE.F5, 0.15, 0.085, 0.12);
+    },
+    shieldBreak: function () {
+      wsgTone('wPulse', 960, 300, 0.14, 0.09, 0);
+      lfsrBurst(0.14, 14000, 1800, 420, 'bandpass', 1.6, 0.11, 0.003, 0);
+    },
+    oneUp: function () {
+      var notes = [NOTE.Bb4, NOTE.D5, NOTE.F5, NOTE.Bb5, NOTE.D6];
+      for (var i = 0; i < notes.length; i++) {
+        wsgNote('wPulse', notes[i], i === 4 ? 0.22 : 0.075, 0.08, i * 0.068);
+        wsgNote('wTri', notes[i] * 0.5, i === 4 ? 0.22 : 0.075, 0.06, i * 0.068);
+      }
+    },
+    gameOver: function () {
+      var notes = [NOTE.F4, NOTE.Eb4, NOTE.D4, NOTE.C4, NOTE.Bb3];
+      for (var i = 0; i < notes.length; i++) {
+        var dur = i === 4 ? 0.38 : 0.14;
+        wsgNote('wOrgan', notes[i], dur, 0.08, i * 0.15);
+        wsgNote('wTri', notes[i] * 0.5, dur, 0.075, i * 0.15);
+      }
+    },
+    throb: function (step) {
+      wsgTone('wSine', step ? 103.8 : 92.5, step ? 96 : 86, 0.08, 0.028, 0);
     }
   };
 
@@ -178,16 +417,40 @@
   function buildFormation(stageNum) {
     var enemies = [];
     var cols = 8;
-    var rows = 5;
+    var rows = stageNum <= 2 ? 3 : (stageNum <= 5 ? 4 : 5);
     var gapX = 44;
     var gapY = 34;
     var startX = (W - (cols - 1) * gapX) / 2;
     var startY = 76;
+    var diveDur = stageNum <= 10
+      ? 4.4 - (stageNum - 1) * 0.14
+      : Math.max(2.0, 3.0 - (stageNum - 10) * 0.1);
 
     for (var r = 0; r < rows; r++) {
       for (var c = 0; c < cols; c++) {
-        if (r === 0 && (c < 2 || c > 5)) continue; // 4 Boss Commanders centered on Row 0
-        var type = r === 0 ? 'boss' : (r <= 2 ? 'butterfly' : 'bee');
+        if (stageNum <= 2) {
+          if (r === 0 && (c < 3 || c > 4)) continue; // 2 Bosses centered
+          if (r > 0 && (c < 1 || c > 6)) continue;  // 6 Butterflies, 6 Bees
+        } else if (stageNum <= 5) {
+          if (r === 0) {
+            if (stageNum === 3 && (c < 3 || c > 4)) continue;
+            if (stageNum >= 4 && (c < 2 || c > 5)) continue;
+          }
+        } else {
+          if (r === 0 && (c < 2 || c > 5)) continue; // 4 Bosses centered
+        }
+
+        var type;
+        if (r === 0) {
+          type = 'boss';
+        } else if (stageNum <= 2) {
+          type = r === 1 ? 'butterfly' : 'bee';
+        } else if (stageNum <= 5) {
+          type = r === 1 ? 'butterfly' : 'bee';
+        } else {
+          type = r <= 2 ? 'butterfly' : 'bee';
+        }
+
         var hp = type === 'boss' ? 2 : 1;
         var basePts = type === 'boss' ? 400 : (type === 'butterfly' ? 80 : 50);
         enemies.push({
@@ -202,15 +465,15 @@
           x: startX + c * gapX,
           y: -40 - r * 24,
           entering: true,
-          enterDelay: (r * cols + c) * 0.025,
+          enterDelay: (r * cols + c) * 0.024,
           state: 'formation', // 'formation' | 'diving' | 'returning'
           diveT: 0,
-          diveDur: Math.max(2.1, 3.1 - stageNum * 0.1),
+          diveDur: diveDur,
           diveStartX: 0,
           diveStartY: 0,
           diveSide: c < 4 ? 1 : -1,
-          diveAmp: 65 + (c % 3) * 28,
-          shotsLeft: stageNum >= 2 ? 2 : 1,
+          diveAmp: 60 + (c % 3) * 24,
+          shotsLeft: 1,
           angle: 0,
           alive: true
         });
@@ -223,10 +486,11 @@
     var g = {
       score: 0,
       stage: 1,
-      lives: 3,
+      lives: 4,
+      nextExtraLife: 10000,
       time: 0,
       bannerText: 'STAGE 1',
-      bannerTimer: 1.8,
+      bannerTimer: 2.0,
       gameOver: false,
       overTimer: 0,
       shake: 0,
@@ -236,10 +500,11 @@
         y: H - 48,
         w: 28,
         h: 24,
-        speed: 270,
+        speed: 300,
         cooldown: 0,
-        invuln: 1.6,
+        invuln: 2.2,
         dualTimer: 0,
+        shield: false,
         alive: true,
         respawnTimer: 0
       },
@@ -250,16 +515,27 @@
       popups: [],
       enemies: [],
       swayPhase: 0,
-      diveCooldown: 2.2
+      diveCooldown: 2.6,
+      pulseTimer: 0.6,
+      pulseStep: 0
     };
     g.enemies = buildFormation(1);
     state.game = g;
     syncHud();
+    sfx.startFanfare();
   }
 
   function addScore(pts) {
     var g = state.game;
     g.score += pts;
+    while (g.score >= g.nextExtraLife) {
+      g.lives += 1;
+      g.nextExtraLife += 25000;
+      if (g.player) {
+        spawnPopup(g.player.x, g.player.y - 26, '1UP!', COLORS.emerald);
+      }
+      sfx.oneUp();
+    }
     if (g.score > state.hiScore) {
       state.hiScore = g.score;
       try { localStorage.setItem(HI_KEY, String(state.hiScore)); } catch (e) {}
@@ -295,7 +571,7 @@
   }
 
   function spawnPopup(x, y, text, color) {
-    state.game.popups.push({ x: x, y: y, text: text, color: color || COLORS.amber, life: 0.9 });
+    state.game.popups.push({ x: x, y: y, text: text, color: color || COLORS.amber, life: 0.95 });
   }
 
   function firePlayer() {
@@ -303,35 +579,48 @@
     var p = g.player;
     if (!p.alive || p.cooldown > 0 || g.gameOver) return;
     var dual = p.dualTimer > 0;
-    var maxActive = dual ? 6 : 3;
+    var maxActive = dual ? 8 : 4;
     if (g.bullets.length >= maxActive) return;
 
     if (dual) {
-      g.bullets.push({ x: p.x - 9, y: p.y - 12, vy: -520 });
-      g.bullets.push({ x: p.x + 9, y: p.y - 12, vy: -520 });
-      p.cooldown = 0.16;
+      g.bullets.push({ x: p.x - 9, y: p.y - 12, vy: -600 });
+      g.bullets.push({ x: p.x + 9, y: p.y - 12, vy: -600 });
+      p.cooldown = 0.13;
     } else {
-      g.bullets.push({ x: p.x, y: p.y - 14, vy: -520 });
-      p.cooldown = 0.18;
+      g.bullets.push({ x: p.x, y: p.y - 14, vy: -600 });
+      p.cooldown = 0.14;
     }
-    sfx.shoot();
+    sfx.shoot(dual);
   }
 
   function triggerDive() {
     var g = state.game;
+    var maxDivers = g.stage <= 3 ? 1 : (g.stage <= 7 ? 2 : (g.stage <= 10 ? 3 : 4));
+    var activeDivers = 0;
     var candidates = [];
     for (var i = 0; i < g.enemies.length; i++) {
       var e = g.enemies[i];
-      if (e.alive && !e.entering && e.state === 'formation') candidates.push(e);
+      if (!e.alive) continue;
+      if (e.state === 'diving' || e.state === 'returning') activeDivers++;
+      else if (!e.entering && e.state === 'formation') candidates.push(e);
     }
-    if (!candidates.length) return;
+    if (!candidates.length || activeDivers >= maxDivers) return;
+
     var pick = candidates[Math.floor(Math.random() * candidates.length)];
     pick.state = 'diving';
     pick.diveT = 0;
     pick.diveStartX = pick.x;
     pick.diveStartY = pick.y;
     pick.diveSide = pick.x < g.player.x ? 1 : -1;
-    pick.shotsLeft = g.stage >= 2 ? 2 : 1;
+    if (g.stage <= 2) {
+      pick.shotsLeft = Math.random() < 0.5 ? 1 : 0;
+    } else if (g.stage <= 8) {
+      pick.shotsLeft = 1;
+    } else if (g.stage <= 10) {
+      pick.shotsLeft = Math.random() < 0.5 ? 2 : 1;
+    } else {
+      pick.shotsLeft = 2;
+    }
     sfx.dive();
   }
 
@@ -339,10 +628,21 @@
     var g = state.game;
     var p = g.player;
     if (!p.alive || p.invuln > 0 || g.gameOver) return;
+
+    if (p.shield) {
+      p.shield = false;
+      p.invuln = 1.4;
+      g.shake = 0.16;
+      spawnBurst(p.x, p.y, COLORS.cyan, 18);
+      spawnPopup(p.x, p.y - 22, 'SHIELD!', COLORS.cyan);
+      sfx.shieldBreak();
+      return;
+    }
+
     p.alive = false;
     p.dualTimer = 0;
     g.lives -= 1;
-    g.shake = 0.35;
+    g.shake = 0.38;
     spawnBurst(p.x, p.y, COLORS.cyan, 28);
     spawnBurst(p.x, p.y, COLORS.orange, 18);
     sfx.playerDie();
@@ -350,6 +650,7 @@
     if (g.lives <= 0) {
       g.gameOver = true;
       g.overTimer = 0;
+      sfx.gameOver();
     } else {
       p.respawnTimer = 1.35;
     }
@@ -408,7 +709,7 @@
       if (p.respawnTimer <= 0) {
         p.alive = true;
         p.x = W / 2;
-        p.invuln = 2.0;
+        p.invuln = 2.6;
       }
     }
 
@@ -419,15 +720,22 @@
       if (b.y < -12) g.bullets.splice(bi, 1);
     }
 
-    // Powerups
+    // Powerups (Dual Fire α & Shield σ)
     for (var ui = g.powerups.length - 1; ui >= 0; ui--) {
       var pw = g.powerups[ui];
-      pw.y += 125 * dt;
-      if (p.alive && Math.abs(pw.x - p.x) < 22 && Math.abs(pw.y - p.y) < 22) {
-        p.dualTimer = 14;
-        addScore(250);
-        spawnPopup(p.x, p.y - 20, 'DUAL FIRE!', COLORS.emerald);
-        sfx.powerup();
+      pw.y += 118 * dt;
+      if (p.alive && Math.abs(pw.x - p.x) < 24 && Math.abs(pw.y - p.y) < 24) {
+        if (pw.kind === 'shield') {
+          p.shield = true;
+          addScore(150);
+          spawnPopup(p.x, p.y - 20, 'SHIELD UP!', COLORS.cyan);
+          sfx.shieldUp();
+        } else {
+          p.dualTimer = 18;
+          addScore(250);
+          spawnPopup(p.x, p.y - 20, 'DUAL FIRE!', COLORS.emerald);
+          sfx.powerup();
+        }
         g.powerups.splice(ui, 1);
         continue;
       }
@@ -435,7 +743,10 @@
     }
 
     // Enemies
-    g.swayPhase += dt * 1.45;
+    var swaySpeed = g.stage <= 10
+      ? 0.95 + (g.stage - 1) * 0.05
+      : 1.45 + Math.min(0.6, (g.stage - 10) * 0.05);
+    g.swayPhase += dt * swaySpeed;
     var swayX = Math.sin(g.swayPhase) * 26;
     var swayY = Math.cos(g.swayPhase * 2) * 4;
     var aliveCount = 0;
@@ -474,24 +785,29 @@
         var u = e.diveT;
         var prevX = e.x;
         var prevY = e.y;
-        // Curved swooping trajectory toward player then off bottom
         var targetX = g.player.x;
         var curve = Math.sin(u * Math.PI * 2.2) * e.diveAmp * e.diveSide;
-        e.x = Math.max(18, Math.min(W - 18, e.diveStartX + (targetX - e.diveStartX) * Math.min(1, u * 1.15) + curve));
+        e.x = Math.max(18, Math.min(W - 18, e.diveStartX + (targetX - e.diveStartX) * Math.min(1, u * 1.1) + curve));
         e.y = e.diveStartY + u * (H - e.diveStartY + 55);
         e.angle = Math.atan2(e.y - prevY, e.x - prevX) + Math.PI / 2;
 
-        if (e.shotsLeft > 0 && u > 0.28 && u < 0.72 && Math.random() < dt * 2.6) {
+        var fireRate = g.stage <= 5 ? 1.6 : 2.3;
+        if (e.shotsLeft > 0 && u > 0.28 && u < 0.72 && Math.random() < dt * fireRate) {
           e.shotsLeft -= 1;
           var bdx = p.x - e.x;
           var bdy = Math.max(40, p.y - e.y);
-          var bdist = Math.hypot(bdx, bdy) || 1;
-          var bspd = 210 + Math.min(90, g.stage * 15);
+          var shotAngle = Math.atan2(bdy, bdx);
+          if (g.stage <= 6) {
+            shotAngle += (Math.random() - 0.5) * (7 - g.stage) * 0.045;
+          }
+          var bspd = g.stage <= 10
+            ? 125 + (g.stage - 1) * 9
+            : Math.min(310, 215 + (g.stage - 10) * 12);
           g.enemyBullets.push({
             x: e.x,
             y: e.y + 10,
-            vx: (bdx / bdist) * bspd,
-            vy: (bdy / bdist) * bspd
+            vx: Math.cos(shotAngle) * bspd,
+            vy: Math.sin(shotAngle) * bspd
           });
         }
 
@@ -518,7 +834,7 @@
       // Collision: player bullet vs enemy
       for (var k = g.bullets.length - 1; k >= 0; k--) {
         var pb = g.bullets[k];
-        if (Math.abs(pb.x - e.x) < 16 && Math.abs(pb.y - e.y) < 15) {
+        if (Math.abs(pb.x - e.x) < 18 && Math.abs(pb.y - e.y) < 17) {
           g.bullets.splice(k, 1);
           e.hp -= 1;
           if (e.hp <= 0) {
@@ -531,10 +847,12 @@
             if (divingBonus > 1 || e.type === 'boss') {
               spawnPopup(e.x, e.y, '+' + pts, e.type === 'boss' ? COLORS.emerald : COLORS.amber);
             }
-            if (e.type === 'boss' && e.state === 'diving') {
-              g.powerups.push({ x: e.x, y: e.y });
+            if (e.type === 'boss' && (e.state === 'diving' || (g.stage <= 10 && Math.random() < 0.5))) {
+              g.powerups.push({ x: e.x, y: e.y, kind: 'dual' });
+            } else if (e.type === 'butterfly' && g.stage <= 10 && !p.shield && Math.random() < 0.08) {
+              g.powerups.push({ x: e.x, y: e.y, kind: 'shield' });
             }
-            sfx.hit();
+            sfx.hit(e.type === 'boss');
           } else {
             spawnBurst(e.x, e.y, COLORS.amber, 7);
             sfx.bossHit();
@@ -544,10 +862,21 @@
       }
 
       // Collision: enemy body vs player
-      if (e.alive && p.alive && Math.abs(e.x - p.x) < 20 && Math.abs(e.y - p.y) < 20) {
+      if (e.alive && p.alive && Math.abs(e.x - p.x) < 16 && Math.abs(e.y - p.y) < 16) {
         e.alive = false;
         spawnBurst(e.x, e.y, COLORS.rose, 16);
         killPlayer();
+      }
+    }
+
+    // Subtle Galaga ambient formation throb
+    if (aliveCount > 0 && g.bannerTimer <= 0 && !state.muted) {
+      g.pulseTimer -= dt;
+      if (g.pulseTimer <= 0) {
+        sfx.throb(g.pulseStep);
+        g.pulseStep = (g.pulseStep + 1) & 1;
+        var ratio = aliveCount / Math.max(1, g.enemies.length);
+        g.pulseTimer = Math.max(0.28, 0.34 + 0.42 * ratio);
       }
     }
 
@@ -555,8 +884,11 @@
     g.diveCooldown -= dt;
     if (g.diveCooldown <= 0 && aliveCount > 0) {
       triggerDive();
-      var interval = Math.max(0.75, 2.2 - g.stage * 0.16);
-      g.diveCooldown = interval + Math.random() * 0.6;
+      if (g.stage <= 10) {
+        g.diveCooldown = (3.6 - (g.stage - 1) * 0.18) + Math.random() * 0.9;
+      } else {
+        g.diveCooldown = Math.max(0.75, 1.8 - (g.stage - 10) * 0.1) + Math.random() * 0.5;
+      }
     }
 
     // Enemy bullets
@@ -564,7 +896,7 @@
       var eb = g.enemyBullets[ebi];
       eb.x += eb.vx * dt;
       eb.y += eb.vy * dt;
-      if (p.alive && Math.abs(eb.x - p.x) < 13 && Math.abs(eb.y - p.y) < 13) {
+      if (p.alive && Math.abs(eb.x - p.x) < 10 && Math.abs(eb.y - p.y) < 10) {
         g.enemyBullets.splice(ebi, 1);
         killPlayer();
         continue;
@@ -581,16 +913,29 @@
       g.bannerTimer = 2.0;
       g.enemyBullets = [];
       g.enemies = buildFormation(g.stage);
-      g.diveCooldown = 2.0;
+      g.diveCooldown = 2.6;
       sfx.stageClear();
+      sfx.stageStart();
       syncHud();
     }
   }
 
   /* ---- Rendering ---- */
-  function drawFighter(ctx, x, y, dual) {
+  function drawFighter(ctx, x, y, dual, shield, t) {
     ctx.save();
     ctx.translate(x, y);
+
+    if (shield) {
+      var sp = 0.65 + 0.35 * Math.sin(t * 7);
+      ctx.strokeStyle = 'rgba(57,199,232,' + (0.45 + 0.4 * sp) + ')';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, 20, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(57,199,232,0.10)';
+      ctx.fill();
+    }
+
     // Thruster flame
     ctx.fillStyle = COLORS.orange;
     ctx.beginPath();
@@ -724,16 +1069,17 @@
     }
     ctx.globalAlpha = 1;
 
-    // Powerups (Alpha Orb)
+    // Powerups (Alpha Dual-Fire Orb & Sigma Shield Orb)
     for (var ui = 0; ui < g.powerups.length; ui++) {
       var pw = g.powerups[ui];
+      var isShield = pw.kind === 'shield';
       ctx.save();
       ctx.translate(pw.x, pw.y);
-      ctx.fillStyle = 'rgba(52,211,153,0.22)';
+      ctx.fillStyle = isShield ? 'rgba(57,199,232,0.24)' : 'rgba(52,211,153,0.22)';
       ctx.beginPath();
       ctx.arc(0, 0, 14, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = COLORS.emerald;
+      ctx.strokeStyle = isShield ? COLORS.cyan : COLORS.emerald;
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.arc(0, 0, 10, 0, Math.PI * 2);
@@ -742,7 +1088,7 @@
       ctx.font = 'bold 13px "JetBrains Mono", monospace';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText('α', 0, 1);
+      ctx.fillText(isShield ? 'σ' : 'α', 0, 1);
       ctx.restore();
     }
 
@@ -774,7 +1120,7 @@
     var p = g.player;
     if (p.alive) {
       var blink = p.invuln > 0 && Math.floor(g.time * 14) % 2 === 0;
-      if (!blink) drawFighter(ctx, p.x, p.y, p.dualTimer > 0);
+      if (!blink) drawFighter(ctx, p.x, p.y, p.dualTimer > 0, p.shield, g.time);
     }
 
     // Particles
@@ -802,7 +1148,7 @@
       ctx.fillStyle = 'rgba(52,211,153,0.18)';
       ctx.fillRect(14, H - 14, 110, 5);
       ctx.fillStyle = COLORS.emerald;
-      ctx.fillRect(14, H - 14, 110 * (p.dualTimer / 14), 5);
+      ctx.fillRect(14, H - 14, 110 * (p.dualTimer / 18), 5);
       ctx.fillStyle = COLORS.emerald;
       ctx.font = 'bold 10px "JetBrains Mono", monospace';
       ctx.textAlign = 'left';
@@ -853,6 +1199,7 @@
   /* ---- Input & Lifecycle ---- */
   function onKeyDown(e) {
     if (!state.open) return;
+    ensureAudio();
     var k = e.key;
     if (k === 'Escape') {
       e.preventDefault();
@@ -925,7 +1272,7 @@
       '      <span class="qeg-stat"><b>SCORE</b><span id="qeg-score">0</span></span>',
       '      <span class="qeg-stat qeg-stat-hi"><b>HI</b><span id="qeg-hi">0</span></span>',
       '      <span class="qeg-stat"><b>STAGE</b><span id="qeg-stage">1</span></span>',
-      '      <span class="qeg-stat"><b>LIVES</b><span id="qeg-lives">3</span></span>',
+      '      <span class="qeg-stat"><b>LIVES</b><span id="qeg-lives">4</span></span>',
       '    </div>',
       '    <div class="qeg-actions">',
       '      <button type="button" class="qeg-btn" id="qeg-mute" aria-pressed="false">SFX ON</button>',
@@ -942,7 +1289,7 @@
       '    </div>',
       '    <button type="button" class="qeg-tbtn qeg-tfire" id="qeg-fire">FIRE</button>',
       '  </div>',
-      '  <div class="qeg-hint">Move: &larr;/&rarr; or A/D &nbsp;&middot;&nbsp; Fire: Space / &uarr; / W &nbsp;&middot;&nbsp; Catch diving Boss &alpha; orbs for Dual Fire</div>',
+      '  <div class="qeg-hint">Move: &larr;/&rarr; or A/D &nbsp;&middot;&nbsp; Fire: Space / &uarr; / W &nbsp;&middot;&nbsp; Catch &alpha; Dual Fire &amp; &sigma; Shield orbs</div>',
       '</div>'
     ].join('');
 
@@ -970,6 +1317,12 @@
       state.muted = !state.muted;
       muteBtn.setAttribute('aria-pressed', state.muted ? 'true' : 'false');
       muteBtn.textContent = state.muted ? 'SFX OFF' : 'SFX ON';
+      if (state.outGain && state.audioCtx) {
+        try {
+          state.outGain.gain.setTargetAtTime(state.muted ? 0 : 0.78, state.audioCtx.currentTime, 0.01);
+        } catch (e) {}
+      }
+      if (!state.muted) ensureAudio();
     });
 
     document.getElementById('qeg-close').addEventListener('click', close);
@@ -984,6 +1337,7 @@
 
   function open() {
     if (state.open) {
+      ensureAudio();
       newGame();
       return;
     }
@@ -997,6 +1351,7 @@
     state.touch.right = false;
     state.touch.fire = false;
 
+    ensureAudio();
     buildOverlay();
     newGame();
     window.addEventListener('keydown', onKeyDown);
@@ -1015,6 +1370,9 @@
     window.removeEventListener('keydown', onKeyDown);
     window.removeEventListener('keyup', onKeyUp);
     document.body.style.overflow = state.prevOverflow || '';
+    if (state.audioCtx && state.audioCtx.state === 'running') {
+      try { state.audioCtx.suspend(); } catch (e) {}
+    }
     if (state.overlay && state.overlay.parentNode) {
       state.overlay.parentNode.removeChild(state.overlay);
     }
