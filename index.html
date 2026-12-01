@@ -1835,7 +1835,7 @@ html.dark .preview-thumb.is-active span{color:#8AE4F2;}
     if(loading) return;
     loading = true;
     var s = document.createElement('script');
-    s.src = '/assets/galaga-egg.js';
+    s.src = '/assets/galaga-egg.js?v=2';
     s.defer = true;
     document.head.appendChild(s);
   }
@@ -1850,13 +1850,33 @@ html.dark .preview-thumb.is-active span{color:#8AE4F2;}
       if(word === 'galaga'){ word = ''; launch(); }
     }
   });
+  var homeNavTimer = 0;
   document.querySelectorAll('.brand').forEach(function(b){
     b.addEventListener('click', function(e){
+      var onHome = location.pathname === '/' || location.pathname === '/index.html';
+      if(onHome) e.preventDefault();
       var now = Date.now();
-      if(now - lastTap < 650){ e.preventDefault(); taps++; }
-      else { taps = 1; }
+      if(now - lastTap < 650){
+        e.preventDefault();
+        clearTimeout(homeNavTimer);
+        taps++;
+      } else {
+        taps = 1;
+        if(onHome){
+          clearTimeout(homeNavTimer);
+          homeNavTimer = setTimeout(function(){
+            if(taps === 1){ window.scrollTo({ top: 0, behavior: 'smooth' }); }
+          }, 360);
+        }
+      }
       lastTap = now;
-      if(taps >= 5){ taps = 0; lastTap = 0; e.preventDefault(); launch(); }
+      if(taps >= 5){
+        clearTimeout(homeNavTimer);
+        taps = 0;
+        lastTap = 0;
+        e.preventDefault();
+        launch();
+      }
     });
   });
 })();

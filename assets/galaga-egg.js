@@ -36,6 +36,7 @@
     muted: false,
     audioCtx: null,
     masterGain: null,
+    outGain: null,
     waves: null,
     hiScore: 0,
     prevOverflow: '',
@@ -249,15 +250,32 @@
   /* B-flat Major frequencies for 1981 Galaga themes */
   var NOTE = {
     Bb2: 116.54, C3: 130.81, D3: 146.83, Eb3: 155.56, F3: 174.61, G3: 196.00, A3: 220.00,
-    Bb3: 233.08, C4: 261.63, D4: 293.66, Eb4: 311.13, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00,
+    Bb3: 233.08, C4: 261.63, D4: 293.66, Eb4: 311.13, E4: 329.63, F4: 349.23, G4: 392.00, Ab4: 415.30, A4: 440.00,
     Bb4: 466.16, C5: 523.25, D5: 587.33, Eb5: 622.25, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.00,
-    Bb5: 932.33, C6: 1046.50, D6: 1174.66
+    Bb5: 932.33, C6: 1046.50, D6: 1174.66, F6: 1396.91
   };
+
+  function playNoteSeq(lead, harm, bass, stepSec, leadVol, harmVol, bassVol) {
+    var t = 0;
+    for (var i = 0; i < lead.length; i++) {
+      wsgNote('wOrgan', lead[i][0], lead[i][1] * stepSec * 0.88, leadVol || 0.085, t);
+      if (harm && harm[i]) {
+        wsgNote('wPulse', harm[i][0], harm[i][1] * stepSec * 0.84, harmVol || 0.052, t);
+      }
+      t += lead[i][1] * stepSec;
+    }
+    if (bass) {
+      var tb = 0;
+      for (var j = 0; j < bass.length; j++) {
+        wsgNote('wTri', bass[j][0], bass[j][1] * stepSec * 0.88, bassVol || 0.09, tb);
+        tb += bass[j][1] * stepSec;
+      }
+    }
+  }
 
   var sfx = {
     startFanfare: function () {
       // 1981 Galaga Game Start Theme in Bb Major (~186 BPM, 3 WSG channels)
-      var s = 0.088;
       var lead = [
         [NOTE.F4, 1], [NOTE.Bb4, 1], [NOTE.D5, 1], [NOTE.F5, 1.5], [NOTE.D5, 1], [NOTE.Bb4, 1.5],
         [NOTE.Eb5, 1], [NOTE.C5, 1], [NOTE.A4, 1], [NOTE.F4, 1.5],
@@ -276,17 +294,7 @@
         [NOTE.Eb3, 2.2], [NOTE.C3, 2.3],
         [NOTE.F3, 1.8], [NOTE.F3, 1.8], [NOTE.Bb2, 3.8]
       ];
-      var t = 0;
-      for (var i = 0; i < lead.length; i++) {
-        wsgNote('wOrgan', lead[i][0], lead[i][1] * s * 0.88, 0.085, t);
-        wsgNote('wPulse', harm[i][0], harm[i][1] * s * 0.84, 0.052, t);
-        t += lead[i][1] * s;
-      }
-      var tb = 0;
-      for (var j = 0; j < bass.length; j++) {
-        wsgNote('wTri', bass[j][0], bass[j][1] * s * 0.88, 0.095, tb);
-        tb += bass[j][1] * s;
-      }
+      playNoteSeq(lead, harm, bass, 0.088, 0.085, 0.052, 0.095);
     },
     stageStart: function () {
       wsgNote('wPulse', NOTE.Bb4, 0.06, 0.07, 0);
@@ -341,6 +349,116 @@
         lfo.stop(now + dur + 0.02);
         osc.stop(now + dur + 0.02);
       } catch (e) {}
+    },
+    tractorBeam: function () {
+      var ctx = ensureAudio();
+      if (!ctx || !state.masterGain || !state.waves) return;
+      try {
+        var now = ctx.currentTime;
+        var dur = 0.23;
+        var oscA = ctx.createOscillator();
+        var oscB = ctx.createOscillator();
+        oscA.setPeriodicWave(state.waves.wOrgan);
+        oscB.setPeriodicWave(state.waves.wSine);
+        oscA.frequency.setValueAtTime(340, now);
+        oscA.frequency.linearRampToValueAtTime(510, now + dur * 0.5);
+        oscA.frequency.linearRampToValueAtTime(310, now + dur);
+        oscB.frequency.setValueAtTime(352, now);
+        oscB.frequency.linearRampToValueAtTime(526, now + dur * 0.5);
+        oscB.frequency.linearRampToValueAtTime(322, now + dur);
+
+        var lfo = ctx.createOscillator();
+        lfo.type = 'sine';
+        lfo.frequency.value = 26;
+        var lfoGain = ctx.createGain();
+        lfoGain.gain.value = 46;
+        lfo.connect(lfoGain);
+        lfoGain.connect(oscA.frequency);
+        lfoGain.connect(oscB.frequency);
+
+        var gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.002, now);
+        gain.gain.linearRampToValueAtTime(0.072, now + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+        oscA.connect(gain);
+        oscB.connect(gain);
+        gain.connect(state.masterGain);
+        lfo.start(now);
+        oscA.start(now);
+        oscB.start(now);
+        lfo.stop(now + dur + 0.02);
+        oscA.stop(now + dur + 0.02);
+        oscB.stop(now + dur + 0.02);
+      } catch (e) {}
+    },
+    fighterCaptured: function () {
+      var lead = [
+        [NOTE.F5, 1.1], [NOTE.Eb5, 1.1], [NOTE.D5, 1.1], [NOTE.C5, 1.1],
+        [NOTE.Bb4, 1.3], [NOTE.Ab4, 1.3], [NOTE.G4, 1.3], [NOTE.F4, 2.2]
+      ];
+      var harm = [
+        [NOTE.D5, 1.1], [NOTE.C5, 1.1], [NOTE.Bb4, 1.1], [NOTE.A4, 1.1],
+        [NOTE.G4, 1.3], [NOTE.F4, 1.3], [NOTE.Eb4, 1.3], [NOTE.D4, 2.2]
+      ];
+      var bass = [
+        [NOTE.Bb3, 2.2], [NOTE.F3, 2.2], [NOTE.Eb3, 2.6], [NOTE.Bb2, 3.5]
+      ];
+      playNoteSeq(lead, harm, bass, 0.115, 0.09, 0.055, 0.095);
+    },
+    fighterRescued: function () {
+      var lead = [
+        [NOTE.Bb4, 0.9], [NOTE.D5, 0.9], [NOTE.F5, 0.9], [NOTE.Bb5, 1.4],
+        [NOTE.G5, 0.9], [NOTE.Bb5, 0.9], [NOTE.C6, 1.1], [NOTE.D6, 2.4]
+      ];
+      var harm = [
+        [NOTE.F4, 0.9], [NOTE.Bb4, 0.9], [NOTE.D5, 0.9], [NOTE.F5, 1.4],
+        [NOTE.Eb5, 0.9], [NOTE.G5, 0.9], [NOTE.A5, 1.1], [NOTE.Bb5, 2.4]
+      ];
+      var bass = [
+        [NOTE.Bb2, 1.8], [NOTE.F3, 1.8], [NOTE.Eb3, 1.8], [NOTE.F3, 1.1], [NOTE.Bb3, 2.4]
+      ];
+      playNoteSeq(lead, harm, bass, 0.092, 0.09, 0.058, 0.09);
+    },
+    challengingStart: function () {
+      var lead = [
+        [NOTE.F4, 1], [NOTE.Bb4, 1], [NOTE.C5, 1], [NOTE.D5, 1.4],
+        [NOTE.C5, 0.9], [NOTE.D5, 0.9], [NOTE.Eb5, 1], [NOTE.F5, 1.8],
+        [NOTE.D5, 1], [NOTE.F5, 1], [NOTE.Bb5, 2.2]
+      ];
+      var harm = [
+        [NOTE.D4, 1], [NOTE.F4, 1], [NOTE.A4, 1], [NOTE.Bb4, 1.4],
+        [NOTE.A4, 0.9], [NOTE.Bb4, 0.9], [NOTE.C5, 1], [NOTE.D5, 1.8],
+        [NOTE.Bb4, 1], [NOTE.D5, 1], [NOTE.F5, 2.2]
+      ];
+      var bass = [
+        [NOTE.Bb2, 2], [NOTE.F3, 2], [NOTE.Eb3, 2], [NOTE.F3, 2.6], [NOTE.Bb2, 4.2]
+      ];
+      playNoteSeq(lead, harm, bass, 0.085, 0.085, 0.052, 0.085);
+    },
+    challengingEnd: function (isPerfect) {
+      if (isPerfect) {
+        var perfLead = [
+          [NOTE.Bb4, 0.9], [NOTE.D5, 0.9], [NOTE.F5, 0.9], [NOTE.Bb5, 0.9],
+          [NOTE.D6, 1.2], [NOTE.C6, 0.9], [NOTE.D6, 0.9], [NOTE.F6, 2.6]
+        ];
+        var perfHarm = [
+          [NOTE.F4, 0.9], [NOTE.Bb4, 0.9], [NOTE.D5, 0.9], [NOTE.F5, 0.9],
+          [NOTE.Bb5, 1.2], [NOTE.A5, 0.9], [NOTE.Bb5, 0.9], [NOTE.D6, 2.6]
+        ];
+        playNoteSeq(perfLead, perfHarm, [[NOTE.Bb2, 3.6], [NOTE.F3, 2.2], [NOTE.Bb3, 3.4]], 0.09, 0.09, 0.058, 0.09);
+      } else {
+        var notes = [NOTE.F4, NOTE.Bb4, NOTE.D5, NOTE.F5];
+        for (var i = 0; i < notes.length; i++) {
+          wsgNote('wOrgan', notes[i], i === 3 ? 0.24 : 0.09, 0.08, i * 0.085);
+          wsgNote('wTri', notes[i] * 0.5, i === 3 ? 0.24 : 0.09, 0.06, i * 0.085);
+        }
+      }
+    },
+    bonusChime: function () {
+      wsgNote('wPulse', NOTE.D5, 0.07, 0.075, 0);
+      wsgNote('wPulse', NOTE.F5, 0.07, 0.08, 0.06);
+      wsgNote('wOrgan', NOTE.Bb5, 0.16, 0.09, 0.12);
     },
     bossHit: function () {
       wsgTone('wPulse', 1046.5, 988, 0.085, 0.08, 0);
@@ -397,35 +515,51 @@
     }
   };
 
-  /* ---- Game Factory & Logic ---- */
+  /* ---- Game Factory & Helpers ---- */
+  function isChallengingStage(stageNum) {
+    return stageNum >= 3 && (stageNum - 3) % 4 === 0;
+  }
+
   function createStars() {
     var stars = [];
-    for (var i = 0; i < 85; i++) {
+    for (var i = 0; i < 90; i++) {
       var layer = (i % 3) + 1;
       stars.push({
         x: Math.random() * W,
         y: Math.random() * H,
         speed: layer === 1 ? 26 : (layer === 2 ? 52 : 90),
-        size: layer === 3 ? 2 : 1.3,
+        size: layer === 3 ? 2 : 1.4,
         phase: Math.random() * Math.PI * 2,
-        color: i % 9 === 0 ? COLORS.cyan : (i % 13 === 0 ? COLORS.emerald : (i % 17 === 0 ? COLORS.orange : COLORS.white))
+        color: i % 7 === 0 ? COLORS.cyan : (i % 11 === 0 ? COLORS.rose : (i % 13 === 0 ? COLORS.emerald : (i % 17 === 0 ? COLORS.amber : COLORS.white)))
       });
     }
     return stars;
   }
 
-  function buildFormation(stageNum) {
+  function findEnemyById(g, id) {
+    for (var i = 0; i < g.enemies.length; i++) {
+      if (g.enemies[i].id === id) return g.enemies[i];
+    }
+    return null;
+  }
+
+  function getCapturedShipPos(boss) {
+    return { x: boss.x, y: boss.y - 26 };
+  }
+
+  function buildFormation(g, stageNum) {
     var enemies = [];
     var cols = 8;
     var rows = stageNum <= 2 ? 3 : (stageNum <= 5 ? 4 : 5);
     var gapX = 44;
     var gapY = 34;
     var startX = (W - (cols - 1) * gapX) / 2;
-    var startY = 76;
+    var startY = 82;
     var diveDur = stageNum <= 10
       ? 4.4 - (stageNum - 1) * 0.14
       : Math.max(2.0, 3.0 - (stageNum - 10) * 0.1);
 
+    var orderIdx = 0;
     for (var r = 0; r < rows; r++) {
       for (var c = 0; c < cols; c++) {
         if (stageNum <= 2) {
@@ -443,8 +577,6 @@
         var type;
         if (r === 0) {
           type = 'boss';
-        } else if (stageNum <= 2) {
-          type = r === 1 ? 'butterfly' : 'bee';
         } else if (stageNum <= 5) {
           type = r === 1 ? 'butterfly' : 'bee';
         } else {
@@ -452,8 +584,14 @@
         }
 
         var hp = type === 'boss' ? 2 : 1;
-        var basePts = type === 'boss' ? 400 : (type === 'butterfly' ? 80 : 50);
+        var basePts = type === 'boss' ? 150 : (type === 'butterfly' ? 80 : 50);
+        var enterWave = (r < 2 ? (c < 4 ? 0 : 1) : (c < 4 ? 2 : 3));
+        var enterSide = (enterWave % 2 === 0) ? -1 : 1;
+        var waveOrder = Math.floor(orderIdx / 2);
+        orderIdx++;
+
         enemies.push({
+          id: g.nextEnemyId++,
           row: r,
           col: c,
           type: type,
@@ -462,24 +600,171 @@
           basePts: basePts,
           hx: startX + c * gapX,
           hy: startY + r * gapY,
-          x: startX + c * gapX,
-          y: -40 - r * 24,
+          x: enterSide < 0 ? -30 : W + 30,
+          y: -30,
           entering: true,
-          enterDelay: (r * cols + c) * 0.024,
-          state: 'formation', // 'formation' | 'diving' | 'returning'
+          enterT: 0,
+          enterDur: 0.92,
+          enterDelay: enterWave * 0.34 + (waveOrder % 4) * 0.085,
+          enterWave: enterWave,
+          enterSide: enterSide,
+          state: 'formation', // 'formation' | 'diving' | 'returning' | 'tractor_approach' | 'tractor_beam' | 'tractor_pull'
           diveT: 0,
           diveDur: diveDur,
           diveStartX: 0,
           diveStartY: 0,
           diveSide: c < 4 ? 1 : -1,
-          diveAmp: 60 + (c % 3) * 24,
+          diveAmp: 58 + (c % 3) * 22,
           shotsLeft: 1,
           angle: 0,
-          alive: true
+          alive: true,
+          hasCaptured: false,
+          beamTimer: 0,
+          beamPhase: 0,
+          beamTargetX: 0,
+          beamTargetY: 0,
+          beamSfxTimer: 0,
+          pullT: 0,
+          pullStartX: 0,
+          pullStartY: 0,
+          escortIds: [],
+          escortCount: 0,
+          escortOf: 0,
+          escortOffsetX: 0,
+          escortOffsetY: 0
         });
       }
     }
     return enemies;
+  }
+
+  function spawnChallengingWave(g, waveIdx) {
+    var enemies = [];
+    g.challengingWaveHits = 0;
+    for (var i = 0; i < 8; i++) {
+      var type;
+      if (waveIdx === 0) {
+        type = 'bee';
+      } else if (waveIdx === 1 || waveIdx === 3) {
+        type = 'butterfly';
+      } else if (waveIdx === 2) {
+        type = (i % 2 === 0) ? 'boss' : 'butterfly';
+      } else {
+        type = (i % 2 === 0) ? 'boss' : 'bee';
+      }
+      enemies.push({
+        id: g.nextEnemyId++,
+        row: 0,
+        col: i,
+        type: type,
+        hp: 1,
+        maxHp: 1,
+        basePts: 100,
+        x: -120,
+        y: -120,
+        entering: false,
+        state: 'challenging',
+        chalWave: waveIdx,
+        chalIdx: i,
+        chalT: -i * 0.16,
+        chalDur: waveIdx >= 3 ? 3.2 : 3.55,
+        angle: 0,
+        alive: true
+      });
+    }
+    g.enemies = enemies;
+  }
+
+  function evalChallengingPath(waveIdx, t, idx) {
+    var x, y;
+    var u = Math.max(0, Math.min(1, t));
+    if (waveIdx === 0) {
+      // Left-to-right high loop-de-loop
+      x = -26 + u * (W + 52) + Math.sin(u * Math.PI * 2) * 52;
+      y = 95 + Math.sin(u * Math.PI) * 215 - Math.sin(u * Math.PI * 2) * 68;
+    } else if (waveIdx === 1) {
+      // Right-to-left swooping figure-8
+      x = W + 26 - u * (W + 52) + Math.sin(u * Math.PI * 2) * 64;
+      y = 110 + Math.sin(u * Math.PI) * 240 + Math.sin(u * Math.PI * 3) * 42;
+    } else if (waveIdx === 2) {
+      // Dual crossing streams from top-left and top-right
+      var dir = (idx % 2 === 0) ? 1 : -1;
+      var startX = dir > 0 ? -24 : W + 24;
+      x = startX + dir * u * (W + 48) + Math.sin(u * Math.PI * 2) * 44 * dir;
+      y = 60 + Math.sin(u * Math.PI) * 290;
+    } else if (waveIdx === 3) {
+      // Center-outward sweeping diamond arc
+      var side = (idx % 2 === 0) ? -1 : 1;
+      x = W / 2 + side * (Math.sin(u * Math.PI * 1.15) * (W * 0.44) + u * 80);
+      y = -20 + u * 370 - Math.sin(u * Math.PI * 2) * 58;
+    } else {
+      // Fast twin S-curves from both sides
+      var sDir = (idx < 4) ? 1 : -1;
+      var sStart = sDir > 0 ? -28 : W + 28;
+      x = sStart + sDir * u * (W + 56);
+      y = 200 + Math.sin(u * Math.PI * 2.5) * 145;
+    }
+    return { x: x, y: Math.min(H - 115, y) };
+  }
+
+  function evalEntryPos(e, slotX, slotY, t) {
+    var u = Math.max(0, Math.min(1, t));
+    var inv = 1 - u;
+    var startX = e.enterSide < 0 ? -28 : W + 28;
+    var startY = e.enterWave < 2 ? -24 : 18;
+    var ctrlX = W * 0.5 + e.enterSide * 135;
+    var ctrlY = e.enterWave < 2 ? 290 : 350;
+    var loop = Math.sin(u * Math.PI) * (e.enterWave % 2 === 0 ? 48 : -48);
+    var x = inv * inv * startX + 2 * inv * u * ctrlX + u * u * slotX + loop * inv;
+    var y = inv * inv * startY + 2 * inv * u * ctrlY + u * u * slotY;
+    return { x: x, y: y };
+  }
+
+  function evalDivePos(diveStartX, diveStartY, targetX, diveSide, diveAmp, u) {
+    var curve = Math.sin(u * Math.PI * 2.2) * diveAmp * diveSide;
+    var x = Math.max(18, Math.min(W - 18, diveStartX + (targetX - diveStartX) * Math.min(1, u * 1.1) + curve));
+    var y = diveStartY + u * (H - diveStartY + 55);
+    return { x: x, y: y };
+  }
+
+  function startStage(g, stageNum, isInitial) {
+    g.stage = stageNum;
+    g.bullets = [];
+    g.enemyBullets = [];
+    g.powerups = [];
+    g.rogueFighters = [];
+    g.rescuedShip = null;
+
+    if (isChallengingStage(stageNum)) {
+      g.isChallenging = true;
+      g.challengingWave = 0;
+      g.challengingTotal = 40;
+      g.challengingHits = 0;
+      g.challengingWaveHits = 0;
+      g.challengingPhase = 'intro';
+      g.challengingTimer = 1.9;
+      g.challengingBonus = 0;
+      g.enemies = [];
+      g.bannerText = 'CHALLENGING STAGE';
+      g.bannerSub = '40 TARGETS · NO ENEMY FIRE';
+      g.bannerTimer = 1.9;
+      sfx.challengingStart();
+    } else {
+      g.isChallenging = false;
+      g.enemies = buildFormation(g, stageNum);
+      g.diveCooldown = 2.6;
+      g.tractorCooldown = stageNum === 1 ? 6.5 : 10 + Math.random() * 5;
+      g.bannerText = 'STAGE ' + stageNum;
+      g.bannerSub = '';
+      g.bannerTimer = 2.0;
+      if (isInitial) {
+        sfx.startFanfare();
+      } else {
+        sfx.stageClear();
+        sfx.stageStart();
+      }
+    }
+    syncHud();
   }
 
   function newGame() {
@@ -488,22 +773,27 @@
       stage: 1,
       lives: 4,
       nextExtraLife: 10000,
+      nextEnemyId: 1,
       time: 0,
-      bannerText: 'STAGE 1',
-      bannerTimer: 2.0,
+      shotsFired: 0,
+      shotsHit: 0,
+      bannerText: '',
+      bannerSub: '',
+      bannerTimer: 0,
       gameOver: false,
       overTimer: 0,
       shake: 0,
       stars: createStars(),
       player: {
         x: W / 2,
-        y: H - 48,
+        y: H - 56,
         w: 28,
         h: 24,
         speed: 300,
         cooldown: 0,
         invuln: 2.2,
         dualTimer: 0,
+        dualPermanent: false,
         shield: false,
         alive: true,
         respawnTimer: 0
@@ -511,18 +801,27 @@
       bullets: [],
       enemyBullets: [],
       powerups: [],
+      rogueFighters: [],
+      rescuedShip: null,
       particles: [],
       popups: [],
       enemies: [],
       swayPhase: 0,
       diveCooldown: 2.6,
+      tractorCooldown: 6.5,
       pulseTimer: 0.6,
-      pulseStep: 0
+      pulseStep: 0,
+      isChallenging: false,
+      challengingWave: 0,
+      challengingTotal: 40,
+      challengingHits: 0,
+      challengingWaveHits: 0,
+      challengingPhase: '',
+      challengingTimer: 0,
+      challengingBonus: 0
     };
-    g.enemies = buildFormation(1);
     state.game = g;
-    syncHud();
-    sfx.startFanfare();
+    startStage(g, 1, true);
   }
 
   function addScore(pts) {
@@ -532,7 +831,7 @@
       g.lives += 1;
       g.nextExtraLife += 25000;
       if (g.player) {
-        spawnPopup(g.player.x, g.player.y - 26, '1UP!', COLORS.emerald);
+        spawnPopup(g.player.x, g.player.y - 28, '1UP!', COLORS.emerald);
       }
       sfx.oneUp();
     }
@@ -578,28 +877,71 @@
     var g = state.game;
     var p = g.player;
     if (!p.alive || p.cooldown > 0 || g.gameOver) return;
-    var dual = p.dualTimer > 0;
-    var maxActive = dual ? 8 : 4;
+    var permDual = !!p.dualPermanent;
+    var orbDual = p.dualTimer > 0;
+    var isDual = permDual || orbDual;
+    var maxActive = (permDual && orbDual) ? 8 : (isDual ? 6 : 4);
     if (g.bullets.length >= maxActive) return;
 
-    if (dual) {
+    if (permDual) {
+      g.bullets.push({ x: p.x - 14, y: p.y - 14, vy: -600 });
+      g.bullets.push({ x: p.x + 14, y: p.y - 14, vy: -600 });
+      g.shotsFired += 2;
+      p.cooldown = orbDual ? 0.11 : 0.135;
+    } else if (orbDual) {
       g.bullets.push({ x: p.x - 9, y: p.y - 12, vy: -600 });
       g.bullets.push({ x: p.x + 9, y: p.y - 12, vy: -600 });
+      g.shotsFired += 2;
       p.cooldown = 0.13;
     } else {
       g.bullets.push({ x: p.x, y: p.y - 14, vy: -600 });
+      g.shotsFired += 1;
       p.cooldown = 0.14;
     }
-    sfx.shoot(dual);
+    sfx.shoot(isDual);
+  }
+
+  function triggerTractorBeam() {
+    var g = state.game;
+    var p = g.player;
+    if (g.isChallenging || g.gameOver || !p.alive || p.dualPermanent || g.lives <= 1 || g.rescuedShip) {
+      return false;
+    }
+
+    var bosses = [];
+    for (var i = 0; i < g.enemies.length; i++) {
+      var e = g.enemies[i];
+      if (!e.alive) continue;
+      if (e.state === 'tractor_approach' || e.state === 'tractor_beam' || e.state === 'tractor_pull') {
+        return false;
+      }
+      if (e.hasCaptured) return false;
+      if (e.type === 'boss' && !e.entering && e.state === 'formation') {
+        bosses.push(e);
+      }
+    }
+    if (!bosses.length) return false;
+
+    var boss = bosses[Math.floor(Math.random() * bosses.length)];
+    boss.state = 'tractor_approach';
+    boss.beamTargetX = Math.max(82, Math.min(W - 82, p.x + (Math.random() - 0.5) * 70));
+    boss.beamTargetY = H - 195;
+    boss.beamTimer = 0;
+    boss.beamPhase = 0;
+    boss.beamSfxTimer = 0;
+    sfx.dive();
+    return true;
   }
 
   function triggerDive() {
     var g = state.game;
+    if (g.isChallenging) return;
     var maxDivers = g.stage <= 3 ? 1 : (g.stage <= 7 ? 2 : (g.stage <= 10 ? 3 : 4));
     var activeDivers = 0;
     var candidates = [];
-    for (var i = 0; i < g.enemies.length; i++) {
-      var e = g.enemies[i];
+    var i, e;
+    for (i = 0; i < g.enemies.length; i++) {
+      e = g.enemies[i];
       if (!e.alive) continue;
       if (e.state === 'diving' || e.state === 'returning') activeDivers++;
       else if (!e.entering && e.state === 'formation') candidates.push(e);
@@ -612,6 +954,10 @@
     pick.diveStartX = pick.x;
     pick.diveStartY = pick.y;
     pick.diveSide = pick.x < g.player.x ? 1 : -1;
+    pick.escortIds = [];
+    pick.escortCount = 0;
+    pick.escortOf = 0;
+
     if (g.stage <= 2) {
       pick.shotsLeft = Math.random() < 0.5 ? 1 : 0;
     } else if (g.stage <= 8) {
@@ -621,6 +967,37 @@
     } else {
       pick.shotsLeft = 2;
     }
+
+    // Authentic 1981 Boss Dive Formation with up to 2 Butterfly escorts
+    if (pick.type === 'boss') {
+      var butterflies = [];
+      for (i = 0; i < candidates.length; i++) {
+        if (candidates[i].id !== pick.id && candidates[i].type === 'butterfly') {
+          butterflies.push(candidates[i]);
+        }
+      }
+      butterflies.sort(function (a, b) {
+        return Math.abs(a.x - pick.x) - Math.abs(b.x - pick.x);
+      });
+      var escorts = butterflies.slice(0, 2);
+      pick.escortCount = escorts.length;
+      for (i = 0; i < escorts.length; i++) {
+        var esc = escorts[i];
+        pick.escortIds.push(esc.id);
+        esc.state = 'diving';
+        esc.diveT = 0;
+        esc.escortOf = pick.id;
+        esc.escortOffsetX = escorts.length === 2 ? (i === 0 ? -34 : 34) : (esc.x < pick.x ? -34 : 34);
+        esc.escortOffsetY = -26;
+        esc.diveStartX = pick.x;
+        esc.diveStartY = pick.y;
+        esc.diveDur = pick.diveDur;
+        esc.diveSide = pick.diveSide;
+        esc.diveAmp = pick.diveAmp;
+        esc.shotsLeft = g.stage <= 2 ? 0 : 1;
+      }
+    }
+
     sfx.dive();
   }
 
@@ -639,6 +1016,17 @@
       return;
     }
 
+    if (p.dualPermanent) {
+      p.dualPermanent = false;
+      p.invuln = 1.9;
+      g.shake = 0.24;
+      spawnBurst(p.x + 14, p.y, COLORS.orange, 22);
+      spawnBurst(p.x + 14, p.y, COLORS.cyan, 14);
+      spawnPopup(p.x, p.y - 24, 'SINGLE FIGHTER', COLORS.amber);
+      sfx.hit(true);
+      return;
+    }
+
     p.alive = false;
     p.dualTimer = 0;
     g.lives -= 1;
@@ -654,6 +1042,92 @@
     } else {
       p.respawnTimer = 1.35;
     }
+  }
+
+  function handleEnemyDestroyed(g, e) {
+    var p = g.player;
+    e.alive = false;
+    var pts = e.basePts;
+    var popColor = e.type === 'boss' ? COLORS.emerald : COLORS.amber;
+
+    if (g.isChallenging) {
+      pts = 100;
+      g.challengingHits += 1;
+      g.challengingWaveHits += 1;
+      addScore(pts);
+      spawnBurst(e.x, e.y, COLORS.cyan, 14);
+      spawnPopup(e.x, e.y, '+100', COLORS.amber);
+      sfx.hit(e.type === 'boss');
+      if (g.challengingWaveHits === 8) {
+        addScore(1000);
+        spawnPopup(W / 2, H * 0.32, 'WAVE CLEAR +1000!', COLORS.emerald);
+        sfx.bonusChime();
+      }
+      return;
+    }
+
+    var isDivingKill = e.state === 'diving' || e.state === 'tractor_approach' || e.state === 'tractor_beam' || e.state === 'tractor_pull';
+    if (e.type === 'boss') {
+      if (isDivingKill) {
+        if (e.escortCount >= 2) {
+          pts = 1600;
+          popColor = COLORS.cyan;
+          sfx.bonusChime();
+        } else if (e.escortCount === 1) {
+          pts = 800;
+          popColor = COLORS.amber;
+          sfx.bonusChime();
+        } else {
+          pts = 400;
+          popColor = COLORS.emerald;
+        }
+      } else {
+        pts = 150;
+      }
+    } else if (e.state === 'diving') {
+      pts = e.basePts * 2;
+    }
+
+    addScore(pts);
+    var burstCol = e.type === 'boss' ? COLORS.emerald : (e.type === 'butterfly' ? COLORS.cyan : COLORS.orange);
+    spawnBurst(e.x, e.y, burstCol, e.type === 'boss' ? 22 : 14);
+    if (pts >= 160 || e.type === 'boss') {
+      spawnPopup(e.x, e.y, '+' + pts, popColor);
+    }
+
+    // Handle captured fighter rescue / rogue behavior when a Boss is destroyed
+    if (e.type === 'boss' && e.hasCaptured) {
+      e.hasCaptured = false;
+      var capPos = getCapturedShipPos(e);
+      if (isDivingKill && !g.rescuedShip) {
+        g.rescuedShip = { x: capPos.x, y: capPos.y, phase: 'spin', t: 0 };
+        g.diveCooldown = Math.max(g.diveCooldown, 2.4);
+        g.bannerText = 'FIGHTER RESCUED!';
+        g.bannerSub = 'DUAL FIGHTER ENGAGED';
+        g.bannerTimer = 1.8;
+        addScore(1000);
+        spawnPopup(capPos.x, capPos.y - 14, 'RESCUED +1000!', COLORS.emerald);
+        sfx.fighterRescued();
+      } else {
+        g.rogueFighters.push({
+          x: capPos.x,
+          y: capPos.y,
+          vx: (p.x - capPos.x) * 0.45,
+          vy: 190,
+          angle: Math.PI
+        });
+        spawnPopup(capPos.x, capPos.y - 12, 'RESCUE IN DIVE!', COLORS.amber);
+      }
+    }
+
+    // Powerups (drop α orb or σ shield; keep α orbs extra helpful when not already permanently dual)
+    if (e.type === 'boss' && (isDivingKill || (g.stage <= 10 && Math.random() < 0.45))) {
+      g.powerups.push({ x: e.x, y: e.y, kind: 'dual' });
+    } else if (e.type === 'butterfly' && g.stage <= 10 && !p.shield && Math.random() < 0.08) {
+      g.powerups.push({ x: e.x, y: e.y, kind: 'shield' });
+    }
+
+    sfx.hit(e.type === 'boss');
   }
 
   function update(dt) {
@@ -693,13 +1167,14 @@
       return;
     }
 
-    // Player
+    // Player movement & firing
     var p = g.player;
+    var pad = p.dualPermanent ? 34 : 20;
     if (p.alive) {
       var move = 0;
       if (state.keys.left || state.touch.left) move -= 1;
       if (state.keys.right || state.touch.right) move += 1;
-      p.x = Math.max(20, Math.min(W - 20, p.x + move * p.speed * dt));
+      p.x = Math.max(pad, Math.min(W - pad, p.x + move * p.speed * dt));
       if (p.cooldown > 0) p.cooldown -= dt;
       if (p.invuln > 0) p.invuln = Math.max(0, p.invuln - dt);
       if (p.dualTimer > 0) p.dualTimer = Math.max(0, p.dualTimer - dt);
@@ -713,6 +1188,41 @@
       }
     }
 
+    // Rescued fighter spin + docking into Dual Fighter
+    if (g.rescuedShip) {
+      var rs = g.rescuedShip;
+      rs.t += dt;
+      if (rs.phase === 'spin') {
+        if (rs.t >= 0.55) {
+          rs.phase = 'dock';
+          rs.t = 0;
+        }
+      } else {
+        if (!p.alive) {
+          p.alive = true;
+          p.x = Math.max(34, Math.min(W - 34, p.x));
+          p.invuln = 2.2;
+        } else {
+          p.x = Math.max(34, Math.min(W - 34, p.x));
+        }
+        var targetDockX = p.x + 14;
+        var targetDockY = p.y;
+        var rdx = targetDockX - rs.x;
+        var rdy = targetDockY - rs.y;
+        var rdist = Math.hypot(rdx, rdy);
+        if (rdist < 8) {
+          p.dualPermanent = true;
+          p.invuln = Math.max(p.invuln, 1.5);
+          g.rescuedShip = null;
+          spawnPopup(p.x, p.y - 26, 'DUAL FIGHTER!', COLORS.emerald);
+        } else {
+          var dockSpd = 290;
+          rs.x += (rdx / rdist) * dockSpd * dt;
+          rs.y += (rdy / rdist) * dockSpd * dt;
+        }
+      }
+    }
+
     // Player bullets
     for (var bi = g.bullets.length - 1; bi >= 0; bi--) {
       var b = g.bullets[bi];
@@ -721,10 +1231,11 @@
     }
 
     // Powerups (Dual Fire α & Shield σ)
+    var catchPad = p.dualPermanent ? 34 : 24;
     for (var ui = g.powerups.length - 1; ui >= 0; ui--) {
       var pw = g.powerups[ui];
       pw.y += 118 * dt;
-      if (p.alive && Math.abs(pw.x - p.x) < 24 && Math.abs(pw.y - p.y) < 24) {
+      if (p.alive && Math.abs(pw.x - p.x) < catchPad && Math.abs(pw.y - p.y) < 24) {
         if (pw.kind === 'shield') {
           p.shield = true;
           addScore(150);
@@ -733,7 +1244,7 @@
         } else {
           p.dualTimer = 18;
           addScore(250);
-          spawnPopup(p.x, p.y - 20, 'DUAL FIRE!', COLORS.emerald);
+          spawnPopup(p.x, p.y - 20, p.dualPermanent ? 'RAPID DUAL!' : 'DUAL FIRE!', COLORS.emerald);
           sfx.powerup();
         }
         g.powerups.splice(ui, 1);
@@ -742,7 +1253,69 @@
       if (pw.y > H + 20) g.powerups.splice(ui, 1);
     }
 
-    // Enemies
+    // Challenging Stage state machine
+    if (g.isChallenging) {
+      if (g.challengingPhase === 'intro') {
+        g.challengingTimer -= dt;
+        if (g.challengingTimer <= 0) {
+          g.challengingPhase = 'active';
+          spawnChallengingWave(g, 0);
+        }
+        return;
+      }
+      if (g.challengingPhase === 'tally') {
+        g.challengingTimer -= dt;
+        if (g.challengingTimer <= 0) {
+          startStage(g, g.stage + 1, false);
+        }
+        return;
+      }
+
+      var chalAlive = 0;
+      for (var ci = 0; ci < g.enemies.length; ci++) {
+        var ce = g.enemies[ci];
+        if (!ce.alive) continue;
+        chalAlive++;
+        var prevChalT = ce.chalT;
+        ce.chalT += dt / ce.chalDur;
+        if (ce.chalT < 0) continue;
+        if (ce.chalT > 1) {
+          ce.alive = false;
+          continue;
+        }
+        var oldPos = prevChalT >= 0 ? { x: ce.x, y: ce.y } : evalChallengingPath(ce.chalWave, Math.max(0, ce.chalT - 0.01), ce.chalIdx);
+        var pos = evalChallengingPath(ce.chalWave, ce.chalT, ce.chalIdx);
+        ce.x = pos.x;
+        ce.y = pos.y;
+        ce.angle = Math.atan2(ce.y - oldPos.y, ce.x - oldPos.x) + Math.PI / 2;
+
+        for (var bk = g.bullets.length - 1; bk >= 0; bk--) {
+          var cpb = g.bullets[bk];
+          if (Math.abs(cpb.x - ce.x) < 18 && Math.abs(cpb.y - ce.y) < 18) {
+            g.bullets.splice(bk, 1);
+            g.shotsHit += 1;
+            handleEnemyDestroyed(g, ce);
+            break;
+          }
+        }
+      }
+
+      if (chalAlive === 0) {
+        g.challengingWave += 1;
+        if (g.challengingWave < 5) {
+          spawnChallengingWave(g, g.challengingWave);
+        } else {
+          g.challengingPhase = 'tally';
+          g.challengingTimer = 3.4;
+          g.challengingBonus = g.challengingHits === 40 ? 10000 : g.challengingHits * 100;
+          addScore(g.challengingBonus);
+          sfx.challengingEnd(g.challengingHits === 40);
+        }
+      }
+      return;
+    }
+
+    // Regular stage formation & AI
     var swaySpeed = g.stage <= 10
       ? 0.95 + (g.stage - 1) * 0.05
       : 1.45 + Math.min(0.6, (g.stage - 10) * 0.05);
@@ -750,6 +1323,7 @@
     var swayX = Math.sin(g.swayPhase) * 26;
     var swayY = Math.cos(g.swayPhase * 2) * 4;
     var aliveCount = 0;
+    var hitHalfW = p.dualPermanent ? 26 : 16;
 
     for (var ei = 0; ei < g.enemies.length; ei++) {
       var e = g.enemies[ei];
@@ -763,36 +1337,97 @@
         if (e.enterDelay > 0) {
           e.enterDelay -= dt;
         } else {
-          var dx = slotX - e.x;
-          var dy = slotY - e.y;
-          var dist = Math.hypot(dx, dy);
-          if (dist < 6) {
+          var prevEx = e.x;
+          var prevEy = e.y;
+          e.enterT = Math.min(1, e.enterT + dt / e.enterDur);
+          var ep = evalEntryPos(e, slotX, slotY, e.enterT);
+          e.x = ep.x;
+          e.y = ep.y;
+          if (e.enterT >= 1) {
             e.x = slotX;
             e.y = slotY;
+            e.angle = 0;
             e.entering = false;
           } else {
-            var spd = 340;
-            e.x += (dx / dist) * spd * dt;
-            e.y += (dy / dist) * spd * dt;
+            e.angle = Math.atan2(e.y - prevEy, e.x - prevEx) + Math.PI / 2;
           }
         }
       } else if (e.state === 'formation') {
         e.x = slotX;
         e.y = slotY;
         e.angle = 0;
+      } else if (e.state === 'tractor_approach') {
+        var adx = e.beamTargetX - e.x;
+        var ady = e.beamTargetY - e.y;
+        var adist = Math.hypot(adx, ady);
+        if (adist < 6) {
+          e.x = e.beamTargetX;
+          e.y = e.beamTargetY;
+          e.angle = Math.PI;
+          e.state = 'tractor_beam';
+          e.beamTimer = 2.8;
+          e.beamPhase = 0;
+          e.beamSfxTimer = 0;
+        } else {
+          e.x += (adx / adist) * 230 * dt;
+          e.y += (ady / adist) * 230 * dt;
+          e.angle = Math.atan2(ady, adx) + Math.PI / 2;
+        }
+      } else if (e.state === 'tractor_beam') {
+        e.angle = Math.PI;
+        e.beamTimer -= dt;
+        e.beamPhase += dt;
+        e.beamSfxTimer -= dt;
+        if (e.beamSfxTimer <= 0) {
+          sfx.tractorBeam();
+          e.beamSfxTimer = 0.24;
+        }
+        if (e.beamPhase > 0.35 && e.beamPhase < 2.45 && p.alive && p.invuln <= 0 && !p.dualPermanent && Math.abs(p.x - e.x) < 34) {
+          e.state = 'tractor_pull';
+          e.pullT = 0;
+          e.pullStartX = p.x;
+          e.pullStartY = p.y;
+          e.hasCaptured = true;
+          p.alive = false;
+          p.dualTimer = 0;
+          p.shield = false;
+          g.lives -= 1;
+          p.respawnTimer = 2.2;
+          g.bannerText = 'FIGHTER CAPTURED';
+          g.bannerSub = 'DESTROY DIVING BOSS TO RESCUE';
+          g.bannerTimer = 2.1;
+          sfx.fighterCaptured();
+          syncHud();
+        } else if (e.beamTimer <= 0) {
+          e.state = 'returning';
+        }
+      } else if (e.state === 'tractor_pull') {
+        e.angle = Math.PI;
+        e.pullT += dt / 1.35;
+        if (e.pullT >= 1) {
+          e.pullT = 1;
+          e.state = 'returning';
+        }
       } else if (e.state === 'diving') {
-        e.diveT += dt / e.diveDur;
-        var u = e.diveT;
         var prevX = e.x;
         var prevY = e.y;
-        var targetX = g.player.x;
-        var curve = Math.sin(u * Math.PI * 2.2) * e.diveAmp * e.diveSide;
-        e.x = Math.max(18, Math.min(W - 18, e.diveStartX + (targetX - e.diveStartX) * Math.min(1, u * 1.1) + curve));
-        e.y = e.diveStartY + u * (H - e.diveStartY + 55);
-        e.angle = Math.atan2(e.y - prevY, e.x - prevX) + Math.PI / 2;
+        var leader = e.escortOf ? findEnemyById(g, e.escortOf) : null;
+
+        if (leader && leader.alive && leader.state === 'diving') {
+          e.diveT = leader.diveT;
+          e.x = Math.max(18, Math.min(W - 18, leader.x + e.escortOffsetX));
+          e.y = leader.y + e.escortOffsetY;
+          e.angle = leader.angle;
+        } else {
+          e.diveT += dt / e.diveDur;
+          var dp = evalDivePos(e.diveStartX, e.diveStartY, p.x, e.diveSide, e.diveAmp, e.diveT);
+          e.x = e.escortOf ? Math.max(18, Math.min(W - 18, dp.x + e.escortOffsetX)) : dp.x;
+          e.y = e.escortOf ? dp.y + e.escortOffsetY : dp.y;
+          e.angle = Math.atan2(e.y - prevY, e.x - prevX) + Math.PI / 2;
+        }
 
         var fireRate = g.stage <= 5 ? 1.6 : 2.3;
-        if (e.shotsLeft > 0 && u > 0.28 && u < 0.72 && Math.random() < dt * fireRate) {
+        if (e.shotsLeft > 0 && e.diveT > 0.28 && e.diveT < 0.72 && Math.random() < dt * fireRate) {
           e.shotsLeft -= 1;
           var bdx = p.x - e.x;
           var bdy = Math.max(40, p.y - e.y);
@@ -813,48 +1448,38 @@
 
         if (e.y > H + 30) {
           e.state = 'returning';
+          e.escortOf = 0;
           e.y = -28;
           e.x = slotX;
-          e.angle = 0;
+          e.angle = Math.PI;
         }
       } else if (e.state === 'returning') {
-        var rdx = slotX - e.x;
-        var rdy = slotY - e.y;
-        var rdist = Math.hypot(rdx, rdy);
+        var retDx = slotX - e.x;
+        var retDy = slotY - e.y;
+        var rdist = Math.hypot(retDx, retDy);
         if (rdist < 6) {
           e.x = slotX;
           e.y = slotY;
+          e.angle = 0;
           e.state = 'formation';
         } else {
-          e.x += (rdx / rdist) * 240 * dt;
-          e.y += (rdy / rdist) * 240 * dt;
+          e.x += (retDx / rdist) * 240 * dt;
+          e.y += (retDy / rdist) * 240 * dt;
+          e.angle = Math.atan2(retDy, retDx) + Math.PI / 2;
         }
       }
 
-      // Collision: player bullet vs enemy
+      // Collision: player bullet vs enemy (Boss checked BEFORE captured fighter)
       for (var k = g.bullets.length - 1; k >= 0; k--) {
         var pb = g.bullets[k];
         if (Math.abs(pb.x - e.x) < 18 && Math.abs(pb.y - e.y) < 17) {
           g.bullets.splice(k, 1);
+          g.shotsHit += 1;
           e.hp -= 1;
           if (e.hp <= 0) {
-            e.alive = false;
-            var divingBonus = e.state === 'diving' ? 2 : 1;
-            var pts = e.basePts * divingBonus;
-            addScore(pts);
-            var burstCol = e.type === 'boss' ? COLORS.emerald : (e.type === 'butterfly' ? COLORS.cyan : COLORS.orange);
-            spawnBurst(e.x, e.y, burstCol, e.type === 'boss' ? 22 : 14);
-            if (divingBonus > 1 || e.type === 'boss') {
-              spawnPopup(e.x, e.y, '+' + pts, e.type === 'boss' ? COLORS.emerald : COLORS.amber);
-            }
-            if (e.type === 'boss' && (e.state === 'diving' || (g.stage <= 10 && Math.random() < 0.5))) {
-              g.powerups.push({ x: e.x, y: e.y, kind: 'dual' });
-            } else if (e.type === 'butterfly' && g.stage <= 10 && !p.shield && Math.random() < 0.08) {
-              g.powerups.push({ x: e.x, y: e.y, kind: 'shield' });
-            }
-            sfx.hit(e.type === 'boss');
+            handleEnemyDestroyed(g, e);
           } else {
-            spawnBurst(e.x, e.y, COLORS.amber, 7);
+            spawnBurst(e.x, e.y, COLORS.cyan, 8);
             sfx.bossHit();
           }
           break;
@@ -862,10 +1487,56 @@
       }
 
       // Collision: enemy body vs player
-      if (e.alive && p.alive && Math.abs(e.x - p.x) < 16 && Math.abs(e.y - p.y) < 16) {
+      if (e.alive && p.alive && Math.abs(e.x - p.x) < hitHalfW && Math.abs(e.y - p.y) < 16) {
         e.alive = false;
+        e.hasCaptured = false;
         spawnBurst(e.x, e.y, COLORS.rose, 16);
         killPlayer();
+      }
+    }
+
+    // Captured ships perched above alive Bosses (can be accidentally destroyed for 1000 pts if bullet misses Boss)
+    for (var ci2 = 0; ci2 < g.enemies.length; ci2++) {
+      var cb = g.enemies[ci2];
+      if (!cb.alive || !cb.hasCaptured || cb.state === 'tractor_pull') continue;
+      var cap = getCapturedShipPos(cb);
+      for (var bk2 = g.bullets.length - 1; bk2 >= 0; bk2--) {
+        var b2 = g.bullets[bk2];
+        if (Math.abs(b2.x - cap.x) < 14 && Math.abs(b2.y - cap.y) < 14) {
+          g.bullets.splice(bk2, 1);
+          g.shotsHit += 1;
+          cb.hasCaptured = false;
+          addScore(1000);
+          spawnBurst(cap.x, cap.y, COLORS.rose, 20);
+          spawnPopup(cap.x, cap.y, '1000', COLORS.amber);
+          sfx.hit(false);
+          break;
+        }
+      }
+    }
+
+    // Rogue captured fighters (freed while Boss was in formation)
+    for (var rfi = g.rogueFighters.length - 1; rfi >= 0; rfi--) {
+      var rf = g.rogueFighters[rfi];
+      rf.x += rf.vx * dt;
+      rf.y += rf.vy * dt;
+      var rfRemoved = false;
+      for (var rbk = g.bullets.length - 1; rbk >= 0; rbk--) {
+        var rpb = g.bullets[rbk];
+        if (Math.abs(rpb.x - rf.x) < 15 && Math.abs(rpb.y - rf.y) < 15) {
+          g.bullets.splice(rbk, 1);
+          g.shotsHit += 1;
+          addScore(1000);
+          spawnBurst(rf.x, rf.y, COLORS.rose, 18);
+          spawnPopup(rf.x, rf.y, '+1000', COLORS.amber);
+          sfx.hit(false);
+          g.rogueFighters.splice(rfi, 1);
+          rfRemoved = true;
+          break;
+        }
+      }
+      if (!rfRemoved && rf.y > H + 30) {
+        g.rogueFighters.splice(rfi, 1);
       }
     }
 
@@ -877,6 +1548,16 @@
         g.pulseStep = (g.pulseStep + 1) & 1;
         var ratio = aliveCount / Math.max(1, g.enemies.length);
         g.pulseTimer = Math.max(0.28, 0.34 + 0.42 * ratio);
+      }
+    }
+
+    // Tractor beam triggers
+    g.tractorCooldown -= dt;
+    if (g.tractorCooldown <= 0 && aliveCount > 0) {
+      if (triggerTractorBeam()) {
+        g.tractorCooldown = 11 + Math.random() * 5;
+      } else {
+        g.tractorCooldown = 2.0;
       }
     }
 
@@ -896,7 +1577,7 @@
       var eb = g.enemyBullets[ebi];
       eb.x += eb.vx * dt;
       eb.y += eb.vy * dt;
-      if (p.alive && Math.abs(eb.x - p.x) < 10 && Math.abs(eb.y - p.y) < 10) {
+      if (p.alive && Math.abs(eb.x - p.x) < (p.dualPermanent ? 22 : 10) && Math.abs(eb.y - p.y) < 11) {
         g.enemyBullets.splice(ebi, 1);
         killPlayer();
         continue;
@@ -907,46 +1588,29 @@
     }
 
     // Stage cleared!
-    if (aliveCount === 0 && !g.gameOver) {
-      g.stage += 1;
-      g.bannerText = 'STAGE ' + g.stage;
-      g.bannerTimer = 2.0;
-      g.enemyBullets = [];
-      g.enemies = buildFormation(g.stage);
-      g.diveCooldown = 2.6;
-      sfx.stageClear();
-      sfx.stageStart();
-      syncHud();
+    if (aliveCount === 0 && !g.gameOver && !g.rescuedShip) {
+      startStage(g, g.stage + 1, false);
     }
   }
 
   /* ---- Rendering ---- */
-  function drawFighter(ctx, x, y, dual, shield, t) {
+  function drawSingleShip(ctx, x, y, dualGlow, captured, t, rot, scale) {
     ctx.save();
     ctx.translate(x, y);
+    if (rot) ctx.rotate(rot);
+    if (scale && scale !== 1) ctx.scale(scale, scale);
 
-    if (shield) {
-      var sp = 0.65 + 0.35 * Math.sin(t * 7);
-      ctx.strokeStyle = 'rgba(57,199,232,' + (0.45 + 0.4 * sp) + ')';
-      ctx.lineWidth = 2;
+    if (!captured) {
+      ctx.fillStyle = COLORS.orange;
       ctx.beginPath();
-      ctx.arc(0, 0, 20, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.fillStyle = 'rgba(57,199,232,0.10)';
+      ctx.moveTo(-4, 11);
+      ctx.lineTo(0, 17 + Math.random() * 4);
+      ctx.lineTo(4, 11);
+      ctx.closePath();
       ctx.fill();
     }
 
-    // Thruster flame
-    ctx.fillStyle = COLORS.orange;
-    ctx.beginPath();
-    ctx.moveTo(-4, 11);
-    ctx.lineTo(0, 17 + Math.random() * 4);
-    ctx.lineTo(4, 11);
-    ctx.closePath();
-    ctx.fill();
-
-    // Main delta hull
-    ctx.fillStyle = COLORS.white;
+    ctx.fillStyle = captured ? COLORS.rose : COLORS.white;
     ctx.beginPath();
     ctx.moveTo(0, -14);
     ctx.lineTo(6, -2);
@@ -960,23 +1624,86 @@
     ctx.closePath();
     ctx.fill();
 
-    // Wing cannons
-    ctx.fillStyle = dual ? COLORS.emerald : COLORS.cyan;
+    ctx.fillStyle = captured ? COLORS.amber : (dualGlow ? COLORS.emerald : COLORS.cyan);
     ctx.fillRect(-13, 2, 3, 7);
     ctx.fillRect(10, 2, 3, 7);
-    if (dual) {
+    if (dualGlow && !captured) {
       ctx.fillRect(-10, -4, 2, 6);
       ctx.fillRect(8, -4, 2, 6);
     }
 
-    // Cockpit visor
-    ctx.fillStyle = COLORS.rose;
+    ctx.fillStyle = captured ? COLORS.white : COLORS.rose;
     ctx.beginPath();
     ctx.moveTo(0, -6);
     ctx.lineTo(3, 2);
     ctx.lineTo(-3, 2);
     ctx.closePath();
     ctx.fill();
+
+    ctx.restore();
+  }
+
+  function drawFighter(ctx, x, y, orbDual, permDual, shield, t) {
+    if (shield) {
+      ctx.save();
+      ctx.translate(x, y);
+      var sp = 0.65 + 0.35 * Math.sin(t * 7);
+      ctx.strokeStyle = 'rgba(57,199,232,' + (0.45 + 0.4 * sp) + ')';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, permDual ? 34 : 20, 20, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(57,199,232,0.10)';
+      ctx.fill();
+      ctx.restore();
+    }
+
+    if (permDual) {
+      drawSingleShip(ctx, x - 14, y, true, false, t, 0, 1);
+      drawSingleShip(ctx, x + 14, y, true, false, t, 0, 1);
+    } else {
+      drawSingleShip(ctx, x, y, orbDual, false, t, 0, 1);
+    }
+  }
+
+  function drawTractorBeam(ctx, boss, t) {
+    var env = 1;
+    if (boss.beamPhase < 0.45) env = Math.max(0.1, boss.beamPhase / 0.45);
+    else if (boss.beamPhase > 2.35) env = Math.max(0.05, (2.8 - boss.beamPhase) / 0.45);
+
+    var topY = boss.y + 12;
+    var botY = H - 22;
+    var fullHalfW = 40 * env;
+
+    ctx.save();
+    var grad = ctx.createLinearGradient(boss.x, topY, boss.x, botY);
+    grad.addColorStop(0, 'rgba(57,199,232,0.34)');
+    grad.addColorStop(0.55, 'rgba(52,211,153,0.18)');
+    grad.addColorStop(1, 'rgba(57,199,232,0.06)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.moveTo(boss.x - 10, topY);
+    ctx.lineTo(boss.x + 10, topY);
+    ctx.lineTo(boss.x + fullHalfW, botY);
+    ctx.lineTo(boss.x - fullHalfW, botY);
+    ctx.closePath();
+    ctx.fill();
+
+    // Animated descending concentric wave arcs (classic 1981 tractor beam bands)
+    var ringCount = 9;
+    for (var i = 0; i < ringCount; i++) {
+      var frac = ((t * 1.8 + i / ringCount) % 1);
+      var ry = topY + frac * (botY - topY);
+      var rw = 10 + frac * (fullHalfW - 10);
+      var col = i % 3 === 0 ? COLORS.cyan : (i % 3 === 1 ? COLORS.emerald : COLORS.white);
+      ctx.globalAlpha = (0.38 + 0.52 * Math.sin(t * 14 + i)) * env;
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(boss.x - rw, ry);
+      ctx.quadraticCurveTo(boss.x, ry + 7 * env, boss.x + rw, ry);
+      ctx.stroke();
+    }
     ctx.restore();
   }
 
@@ -988,8 +1715,8 @@
 
     if (e.type === 'boss') {
       var damaged = e.hp === 1;
-      var bodyCol = damaged ? COLORS.rose : COLORS.emerald;
-      var trimCol = damaged ? COLORS.orange : COLORS.amber;
+      var bodyCol = damaged ? COLORS.violet : COLORS.emerald;
+      var trimCol = damaged ? COLORS.cyan : COLORS.amber;
 
       ctx.fillStyle = bodyCol;
       ctx.beginPath();
@@ -1046,6 +1773,68 @@
     ctx.restore();
   }
 
+  function drawStageFlags(ctx, stageNum) {
+    var x = W - 16;
+    var y = H - 20;
+    var rem = stageNum;
+
+    var tens = Math.floor(rem / 10);
+    rem = rem % 10;
+    var fives = Math.floor(rem / 5);
+    var ones = rem % 5;
+
+    for (var t = 0; t < ones; t++) {
+      ctx.fillStyle = COLORS.white;
+      ctx.fillRect(x - 1, y - 6, 1.5, 14);
+      ctx.fillStyle = COLORS.amber;
+      ctx.beginPath();
+      ctx.moveTo(x - 1, y - 6);
+      ctx.lineTo(x - 8, y - 3);
+      ctx.lineTo(x - 1, y);
+      ctx.closePath();
+      ctx.fill();
+      x -= 11;
+    }
+
+    for (var f = 0; f < fives; f++) {
+      ctx.fillStyle = COLORS.white;
+      ctx.fillRect(x - 1, y - 7, 1.5, 15);
+      ctx.fillStyle = COLORS.orange;
+      ctx.beginPath();
+      ctx.moveTo(x - 1, y - 7);
+      ctx.lineTo(x - 12, y - 3);
+      ctx.lineTo(x - 1, y + 1);
+      ctx.closePath();
+      ctx.fill();
+      x -= 15;
+    }
+
+    for (var n = 0; n < tens; n++) {
+      ctx.fillStyle = COLORS.white;
+      ctx.fillRect(x - 1, y - 9, 2, 17);
+      ctx.fillStyle = COLORS.cyan;
+      ctx.fillRect(x - 14, y - 9, 13, 9);
+      ctx.fillStyle = COLORS.rose;
+      ctx.fillRect(x - 11, y - 6, 7, 3);
+      x -= 18;
+    }
+  }
+
+  function drawReserveLives(ctx, lives, t) {
+    var reserves = Math.max(0, lives - 1);
+    var shown = Math.min(5, reserves);
+    for (var i = 0; i < shown; i++) {
+      drawSingleShip(ctx, 18 + i * 20, H - 18, false, false, t, 0, 0.56);
+    }
+    if (reserves > 5) {
+      ctx.fillStyle = COLORS.cyan;
+      ctx.font = '700 10px "JetBrains Mono", monospace';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('+' + (reserves - 5), 18 + 5 * 20, H - 17);
+    }
+  }
+
   function render() {
     var ctx = state.ctx;
     var g = state.game;
@@ -1060,14 +1849,24 @@
     ctx.fillStyle = COLORS.bg;
     ctx.fillRect(0, 0, W, H);
 
-    // Stars
+    // Twinkling arcade starfield
     for (var si = 0; si < g.stars.length; si++) {
       var st = g.stars[si];
-      ctx.globalAlpha = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(g.time * 4 + st.phase));
+      var tw = 0.5 + 0.5 * Math.sin(g.time * 4.5 + st.phase);
+      if (tw < 0.12) continue;
+      ctx.globalAlpha = 0.3 + 0.7 * tw;
       ctx.fillStyle = st.color;
       ctx.fillRect(st.x, st.y, st.size, st.size);
     }
     ctx.globalAlpha = 1;
+
+    // Tractor beams behind Bosses
+    for (var ti = 0; ti < g.enemies.length; ti++) {
+      var tb = g.enemies[ti];
+      if (tb.alive && tb.state === 'tractor_beam') {
+        drawTractorBeam(ctx, tb, g.time);
+      }
+    }
 
     // Powerups (Alpha Dual-Fire Orb & Sigma Shield Orb)
     for (var ui = 0; ui < g.powerups.length; ui++) {
@@ -1088,14 +1887,15 @@
       ctx.font = 'bold 13px "JetBrains Mono", monospace';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(isShield ? 'σ' : 'α', 0, 1);
+      ctx.fillText(isShield ? '\u03C3' : '\u03B1', 0, 1);
       ctx.restore();
     }
 
     // Player bullets
+    var p = g.player;
     for (var bi = 0; bi < g.bullets.length; bi++) {
       var b = g.bullets[bi];
-      ctx.fillStyle = g.player.dualTimer > 0 ? COLORS.emerald : COLORS.cyan;
+      ctx.fillStyle = (p.dualPermanent || p.dualTimer > 0) ? COLORS.emerald : COLORS.cyan;
       ctx.fillRect(b.x - 1.5, b.y - 7, 3, 12);
     }
 
@@ -1110,17 +1910,42 @@
       ctx.fillRect(eb.x - 1, eb.y - 1, 2, 2);
     }
 
-    // Enemies
+    // Enemies + captured/pulling fighters
     for (var ei = 0; ei < g.enemies.length; ei++) {
       var e = g.enemies[ei];
-      if (e.alive) drawEnemy(ctx, e, g.time);
+      if (!e.alive) continue;
+      if (e.state === 'challenging' && e.chalT < 0) continue;
+      drawEnemy(ctx, e, g.time);
+      if (e.type === 'boss') {
+        if (e.state === 'tractor_pull') {
+          var endPos = getCapturedShipPos(e);
+          var cx = e.pullStartX + (endPos.x - e.pullStartX) * e.pullT;
+          var cy = e.pullStartY + (endPos.y - e.pullStartY) * e.pullT;
+          drawSingleShip(ctx, cx, cy, false, true, g.time, e.pullT * Math.PI * 10, 1);
+        } else if (e.hasCaptured) {
+          var capPos = getCapturedShipPos(e);
+          drawSingleShip(ctx, capPos.x, capPos.y, false, true, g.time, e.angle, 1);
+        }
+      }
+    }
+
+    // Rogue captured fighters
+    for (var rfi = 0; rfi < g.rogueFighters.length; rfi++) {
+      var rf = g.rogueFighters[rfi];
+      drawSingleShip(ctx, rf.x, rf.y, false, true, g.time, rf.angle, 1);
+    }
+
+    // Rescued fighter spin/dock animation
+    if (g.rescuedShip) {
+      var rs = g.rescuedShip;
+      var rsRot = rs.phase === 'spin' ? rs.t * Math.PI * 10 : 0;
+      drawSingleShip(ctx, rs.x, rs.y, true, false, g.time, rsRot, 1);
     }
 
     // Player
-    var p = g.player;
     if (p.alive) {
       var blink = p.invuln > 0 && Math.floor(g.time * 14) % 2 === 0;
-      if (!blink) drawFighter(ctx, p.x, p.y, p.dualTimer > 0, p.shield, g.time);
+      if (!blink) drawFighter(ctx, p.x, p.y, p.dualTimer > 0, p.dualPermanent, p.shield, g.time);
     }
 
     // Particles
@@ -1143,44 +1968,83 @@
     }
     ctx.globalAlpha = 1;
 
-    // Dual-fire HUD bar on canvas
+    // Bottom arcade status bar: reserve ships, dual-fire timer, stage emblem flags
+    drawReserveLives(ctx, g.lives, g.time);
+    drawStageFlags(ctx, g.stage);
+
     if (p.dualTimer > 0 && !g.gameOver) {
       ctx.fillStyle = 'rgba(52,211,153,0.18)';
-      ctx.fillRect(14, H - 14, 110, 5);
+      ctx.fillRect(14, H - 38, 100, 4);
       ctx.fillStyle = COLORS.emerald;
-      ctx.fillRect(14, H - 14, 110 * (p.dualTimer / 18), 5);
+      ctx.fillRect(14, H - 38, 100 * (p.dualTimer / 18), 4);
       ctx.fillStyle = COLORS.emerald;
-      ctx.font = 'bold 10px "JetBrains Mono", monospace';
+      ctx.font = 'bold 9px "JetBrains Mono", monospace';
       ctx.textAlign = 'left';
-      ctx.fillText('DUAL FIRE', 14, H - 20);
+      ctx.fillText('ALPHA DUAL', 14, H - 44);
     }
 
-    // Stage banner
-    if (g.bannerTimer > 0 && !g.gameOver) {
-      ctx.fillStyle = 'rgba(5,11,17,0.72)';
-      ctx.fillRect(0, H * 0.44 - 28, W, 56);
-      ctx.fillStyle = COLORS.cyan;
-      ctx.font = '800 22px "JetBrains Mono", monospace';
+    // Challenging stage tally overlay
+    if (g.isChallenging && g.challengingPhase === 'tally' && !g.gameOver) {
+      ctx.fillStyle = 'rgba(5,11,17,0.84)';
+      ctx.fillRect(40, H * 0.34, W - 80, 148);
+      ctx.strokeStyle = COLORS.cyan;
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(40, H * 0.34, W - 80, 148);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(g.bannerText, W / 2, H * 0.44);
+      ctx.fillStyle = COLORS.cyan;
+      ctx.font = '800 18px "JetBrains Mono", monospace';
+      ctx.fillText('CHALLENGING STAGE', W / 2, H * 0.39);
+      ctx.fillStyle = COLORS.white;
+      ctx.font = '700 15px "JetBrains Mono", monospace';
+      ctx.fillText('NUMBER OF HITS    ' + g.challengingHits + ' / 40', W / 2, H * 0.45);
+      var isPerfect = g.challengingHits === 40;
+      ctx.fillStyle = isPerfect ? COLORS.emerald : COLORS.amber;
+      ctx.font = '800 17px "JetBrains Mono", monospace';
+      ctx.fillText((isPerfect ? 'PERFECT! BONUS  ' : 'BONUS  ') + g.challengingBonus, W / 2, H * 0.515);
     }
 
-    // Game Over overlay
+    // Stage / Capture / Rescue banner
+    if (g.bannerTimer > 0 && !g.gameOver) {
+      var bh = g.bannerSub ? 66 : 54;
+      ctx.fillStyle = 'rgba(5,11,17,0.78)';
+      ctx.fillRect(0, H * 0.44 - bh / 2, W, bh);
+      ctx.fillStyle = COLORS.cyan;
+      ctx.font = '800 21px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(g.bannerText, W / 2, g.bannerSub ? H * 0.44 - 10 : H * 0.44);
+      if (g.bannerSub) {
+        ctx.fillStyle = COLORS.amber;
+        ctx.font = '700 11px "JetBrains Mono", monospace';
+        ctx.fillText(g.bannerSub, W / 2, H * 0.44 + 14);
+      }
+    }
+
+    // Game Over overlay with 1981 accuracy stats
     if (g.gameOver) {
-      ctx.fillStyle = 'rgba(5,11,17,0.8)';
+      var pct = g.shotsFired > 0 ? ((g.shotsHit / g.shotsFired) * 100).toFixed(1) : '0.0';
+      ctx.fillStyle = 'rgba(5,11,17,0.84)';
       ctx.fillRect(0, 0, W, H);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = COLORS.rose;
       ctx.font = '800 30px "JetBrains Mono", monospace';
-      ctx.fillText('GAME OVER', W / 2, H * 0.40);
+      ctx.fillText('GAME OVER', W / 2, H * 0.30);
       ctx.fillStyle = COLORS.white;
       ctx.font = '700 15px "JetBrains Mono", monospace';
-      ctx.fillText('SCORE: ' + g.score + '   HI: ' + state.hiScore, W / 2, H * 0.48);
+      ctx.fillText('SCORE: ' + g.score + '   HI: ' + state.hiScore, W / 2, H * 0.38);
+
+      ctx.fillStyle = COLORS.cyan;
+      ctx.font = '700 13px "JetBrains Mono", monospace';
+      ctx.fillText('SHOTS FIRED: ' + g.shotsFired, W / 2, H * 0.47);
+      ctx.fillText('NUMBER OF HITS: ' + g.shotsHit, W / 2, H * 0.52);
+      ctx.fillStyle = COLORS.amber;
+      ctx.fillText('HIT-MISS RATIO: ' + pct + '%', W / 2, H * 0.57);
+
       ctx.fillStyle = COLORS.emerald;
       ctx.font = '700 13px "JetBrains Mono", monospace';
-      ctx.fillText('PRESS ENTER OR SPACE TO PLAY AGAIN', W / 2, H * 0.56);
+      ctx.fillText('PRESS ENTER OR SPACE TO PLAY AGAIN', W / 2, H * 0.67);
     }
 
     ctx.restore();
@@ -1289,7 +2153,7 @@
       '    </div>',
       '    <button type="button" class="qeg-tbtn qeg-tfire" id="qeg-fire">FIRE</button>',
       '  </div>',
-      '  <div class="qeg-hint">Move: &larr;/&rarr; or A/D &nbsp;&middot;&nbsp; Fire: Space / &uarr; / W &nbsp;&middot;&nbsp; Catch &alpha; Dual Fire &amp; &sigma; Shield orbs</div>',
+      '  <div class="qeg-hint">Move: &larr;/&rarr; or A/D &nbsp;&middot;&nbsp; Fire: Space / &uarr; / W &nbsp;&middot;&nbsp; Let Boss Tractor Beam capture a ship, then destroy it mid-dive for Dual Fighter!</div>',
       '</div>'
     ].join('');
 
@@ -1382,7 +2246,7 @@
     state.hud = {};
   }
 
-  window.QuantumGalaga = { open: open, close: close };
+  window.QuantumGalaga = { open: open, close: close, _testState: state };
 
   if (window.__qeGalagaPendingOpen) {
     window.__qeGalagaPendingOpen = false;
