@@ -1594,51 +1594,221 @@
   }
 
   /* ---- Rendering ---- */
+  /* ---- Authentic 16x16 Retro Arcade Pixel-Art Sprites ---- */
+  var PIXEL_PALETTES = {
+    player: {
+      W: '#F8FAFC',
+      R: '#EF4444',
+      B: '#2563EB',
+      C: '#38BDF8',
+      G: '#34D399'
+    },
+    playerDual: {
+      W: '#F8FAFC',
+      R: '#EF4444',
+      B: '#10B981',
+      C: '#34D399',
+      G: '#38BDF8'
+    },
+    playerCaptured: {
+      W: '#EF4444',
+      R: '#F8FAFC',
+      B: '#FACC15',
+      C: '#FDE047',
+      G: '#FCA5A5'
+    },
+    bossFull: {
+      G: '#22C55E',
+      Y: '#FACC15',
+      R: '#EF4444',
+      B: '#38BDF8',
+      W: '#F8FAFC'
+    },
+    bossDamaged: {
+      G: '#3B82F6',
+      Y: '#A78BFA',
+      R: '#F43F5E',
+      B: '#38BDF8',
+      W: '#F8FAFC'
+    },
+    butterfly: {
+      R: '#EF4444',
+      W: '#F8FAFC',
+      B: '#3B82F6',
+      Y: '#FACC15'
+    },
+    bee: {
+      Y: '#FACC15',
+      B: '#2563EB',
+      R: '#EF4444',
+      W: '#F8FAFC'
+    }
+  };
+
+  var SPRITES_16 = {
+    player: [
+      '.......WW.......',
+      '.......WW.......',
+      '......WWWW......',
+      '......WWWW......',
+      '......WRRW......',
+      '...R..WWWW..R...',
+      '...R..WBBW..R...',
+      '...W.WWBBWW.W...',
+      'R..WWWWWWWWWW..R',
+      'R..WWWRRRRWWW..R',
+      'W.WWWWRRRRWWWW.W',
+      'WWWWWWBWWBWWWWWW',
+      'WWWWWWWWWWWWWWWW',
+      'WW..WWWWWWWW..WW',
+      'W....WW..WW....W',
+      '.....WW..WW.....'
+    ],
+    boss0: [
+      '....YY....YY....',
+      '.....Y....Y.....',
+      '....GGGGGGGG....',
+      '...GGRRGGGGGG...',
+      '..GGGRRGGGRRGG..',
+      '.GGGGGGGGGGGGGG.',
+      '.GGYYGGGGGGYYGG.',
+      'GGGYYGGGGGGYYGGG',
+      'GG.GGGGGGGGGG.GG',
+      'G..GGRRGGGRRG..G',
+      'G...GGGGGGGG...G',
+      '....GG.GG.GG....',
+      '...GG..GG..GG...',
+      '...G...YY...G...',
+      '.......YY.......',
+      '................'
+    ],
+    boss1: [
+      '...YY......YY...',
+      '....Y......Y....',
+      '....GGGGGGGG....',
+      '...GGGGGGGGGG...',
+      '..GGGRRGGGRRGG..',
+      '..GGGGGGGGGGGG..',
+      '.GGGYYGGGGYYGGG.',
+      '.GG.GGGGGGGG.GG.',
+      'GG..GGGGGGGG..GG',
+      'G...GGRRGRRG...G',
+      '....GGGGGGGG....',
+      '...GG.GGGG.GG...',
+      '..GG...GG...GG..',
+      '..G....YY....G..',
+      '.......YY.......',
+      '................'
+    ],
+    butterfly0: [
+      '....R......R....',
+      '.....R....R.....',
+      '.RR..BBBBBB..RR.',
+      'RRRR.BRWWBR.RRRR',
+      'RRRRRBRWWBRRRRRR',
+      'RRRRRBBBBBB.RRRR',
+      '.RRRR.WWWW.RRRR.',
+      '..RRR.WWWW.RRR..',
+      '...RR.BBBB.RR...',
+      '..RRR.WWWW.RRR..',
+      '.RRRR..WW..RRRR.',
+      '.RRR...BB...RRR.',
+      '..R....WW....R..',
+      '.......RR.......',
+      '................',
+      '................'
+    ],
+    butterfly1: [
+      '.....R....R.....',
+      '.....R....R.....',
+      '....BBBBBBBB....',
+      '..RR.BRWWBR.RR..',
+      '.RRRRBRWWBRRRRR.',
+      '.RRRRBBBBBB.RRR.',
+      '..RRR.WWWW.RRR..',
+      '..RRR.WWWW.RRR..',
+      '.RRRR.BBBB.RRRR.',
+      '.RRRR.WWWW.RRRR.',
+      '..RRR..WW..RRR..',
+      '...RR..BB..RR...',
+      '.......WW.......',
+      '.......RR.......',
+      '................',
+      '................'
+    ],
+    bee0: [
+      '.....Y....Y.....',
+      '......Y..Y......',
+      '.....BBBBBB.....',
+      '..YY.BRYYRB.YY..',
+      '.YYYYBBBBBBYYYY.',
+      'YYYYY.YYYY.YYYYY',
+      '.YYYY.BBBB.YYYY.',
+      '..YYY.YYYY.YYY..',
+      '.....BBBBBB.....',
+      '....YYYYYYYY....',
+      '....BB.YY.BB....',
+      '.....Y.YY.Y.....',
+      '.......RR.......',
+      '.......R........',
+      '................',
+      '................'
+    ],
+    bee1: [
+      '....Y......Y....',
+      '.....Y....Y.....',
+      '.....BBBBBB.....',
+      '...Y.BRYYRB.Y...',
+      '..YYYBBBBBBYYY..',
+      '..YYY.YYYY.YYY..',
+      '.YYYY.BBBB.YYYY.',
+      '.YYYY.YYYY.YYYY.',
+      '..YYYBBBBBBYYY..',
+      '....YYYYYYYY....',
+      '....BB.YY.BB....',
+      '.....Y.YY.Y.....',
+      '.......RR.......',
+      '.......R........',
+      '................',
+      '................'
+    ]
+  };
+
+  function drawPixelSprite16(ctx, grid, palette, pxSize) {
+    var ps = pxSize || 2;
+    var half = (16 * ps) / 2;
+    for (var r = 0; r < 16; r++) {
+      var row = grid[r];
+      for (var c = 0; c < 16; c++) {
+        var ch = row[c];
+        if (ch === '.') continue;
+        var col = palette[ch];
+        if (!col) continue;
+        ctx.fillStyle = col;
+        ctx.fillRect(-half + c * ps, -half + r * ps, ps, ps);
+      }
+    }
+  }
+
   function drawSingleShip(ctx, x, y, dualGlow, captured, t, rot, scale) {
     ctx.save();
+    ctx.imageSmoothingEnabled = false;
     ctx.translate(x, y);
     if (rot) ctx.rotate(rot);
     if (scale && scale !== 1) ctx.scale(scale, scale);
 
+    var pal = captured ? PIXEL_PALETTES.playerCaptured : (dualGlow ? PIXEL_PALETTES.playerDual : PIXEL_PALETTES.player);
+    drawPixelSprite16(ctx, SPRITES_16.player, pal, 2);
+
+    // Subtle crisp pixel thruster flame
     if (!captured) {
+      var flameH = ((Math.floor(t * 24) % 2) === 0) ? 4 : 6;
       ctx.fillStyle = COLORS.orange;
-      ctx.beginPath();
-      ctx.moveTo(-4, 11);
-      ctx.lineTo(0, 17 + Math.random() * 4);
-      ctx.lineTo(4, 11);
-      ctx.closePath();
-      ctx.fill();
+      ctx.fillRect(-4, 14, 2, flameH);
+      ctx.fillRect(2, 14, 2, flameH);
+      ctx.fillStyle = COLORS.amber;
+      ctx.fillRect(-2, 14, 4, flameH - 2);
     }
-
-    ctx.fillStyle = captured ? COLORS.rose : COLORS.white;
-    ctx.beginPath();
-    ctx.moveTo(0, -14);
-    ctx.lineTo(6, -2);
-    ctx.lineTo(14, 9);
-    ctx.lineTo(6, 9);
-    ctx.lineTo(4, 12);
-    ctx.lineTo(-4, 12);
-    ctx.lineTo(-6, 9);
-    ctx.lineTo(-14, 9);
-    ctx.lineTo(-6, -2);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.fillStyle = captured ? COLORS.amber : (dualGlow ? COLORS.emerald : COLORS.cyan);
-    ctx.fillRect(-13, 2, 3, 7);
-    ctx.fillRect(10, 2, 3, 7);
-    if (dualGlow && !captured) {
-      ctx.fillRect(-10, -4, 2, 6);
-      ctx.fillRect(8, -4, 2, 6);
-    }
-
-    ctx.fillStyle = captured ? COLORS.white : COLORS.rose;
-    ctx.beginPath();
-    ctx.moveTo(0, -6);
-    ctx.lineTo(3, 2);
-    ctx.lineTo(-3, 2);
-    ctx.closePath();
-    ctx.fill();
 
     ctx.restore();
   }
@@ -1659,8 +1829,8 @@
     }
 
     if (permDual) {
-      drawSingleShip(ctx, x - 14, y, true, false, t, 0, 1);
-      drawSingleShip(ctx, x + 14, y, true, false, t, 0, 1);
+      drawSingleShip(ctx, x - 16, y, true, false, t, 0, 1);
+      drawSingleShip(ctx, x + 16, y, true, false, t, 0, 1);
     } else {
       drawSingleShip(ctx, x, y, orbDual, false, t, 0, 1);
     }
@@ -1671,7 +1841,7 @@
     if (boss.beamPhase < 0.45) env = Math.max(0.1, boss.beamPhase / 0.45);
     else if (boss.beamPhase > 2.35) env = Math.max(0.05, (2.8 - boss.beamPhase) / 0.45);
 
-    var topY = boss.y + 12;
+    var topY = boss.y + 14;
     var botY = H - 22;
     var fullHalfW = 40 * env;
 
@@ -1709,66 +1879,18 @@
 
   function drawEnemy(ctx, e, t) {
     ctx.save();
+    ctx.imageSmoothingEnabled = false;
     ctx.translate(e.x, e.y);
     ctx.rotate(e.angle);
-    var flap = Math.sin(t * 9 + e.col) * 2.2;
+    var frame = (Math.floor(t * 4.5 + e.col * 0.35) % 2 === 0) ? 0 : 1;
 
     if (e.type === 'boss') {
-      var damaged = e.hp === 1;
-      var bodyCol = damaged ? COLORS.violet : COLORS.emerald;
-      var trimCol = damaged ? COLORS.cyan : COLORS.amber;
-
-      ctx.fillStyle = bodyCol;
-      ctx.beginPath();
-      ctx.moveTo(0, -13);
-      ctx.lineTo(13, -3 + flap);
-      ctx.lineTo(10, 10);
-      ctx.lineTo(4, 7);
-      ctx.lineTo(0, 12);
-      ctx.lineTo(-4, 7);
-      ctx.lineTo(-10, 10);
-      ctx.lineTo(-13, -3 + flap);
-      ctx.closePath();
-      ctx.fill();
-
-      ctx.fillStyle = trimCol;
-      ctx.fillRect(-6, -6, 12, 5);
-      ctx.fillStyle = COLORS.bg;
-      ctx.fillRect(-4, -4, 3, 3);
-      ctx.fillRect(1, -4, 3, 3);
+      var pal = (e.hp === 1) ? PIXEL_PALETTES.bossDamaged : PIXEL_PALETTES.bossFull;
+      drawPixelSprite16(ctx, frame === 0 ? SPRITES_16.boss0 : SPRITES_16.boss1, pal, 2);
     } else if (e.type === 'butterfly') {
-      ctx.fillStyle = COLORS.cyan;
-      ctx.beginPath();
-      ctx.moveTo(0, -9);
-      ctx.lineTo(12, -5 - flap);
-      ctx.lineTo(9, 8 + flap * 0.5);
-      ctx.lineTo(0, 5);
-      ctx.lineTo(-9, 8 + flap * 0.5);
-      ctx.lineTo(-12, -5 - flap);
-      ctx.closePath();
-      ctx.fill();
-
-      ctx.fillStyle = COLORS.violet;
-      ctx.fillRect(-4, -5, 8, 8);
-      ctx.fillStyle = COLORS.white;
-      ctx.fillRect(-3, -3, 2, 2);
-      ctx.fillRect(1, -3, 2, 2);
+      drawPixelSprite16(ctx, frame === 0 ? SPRITES_16.butterfly0 : SPRITES_16.butterfly1, PIXEL_PALETTES.butterfly, 1.85);
     } else {
-      ctx.fillStyle = COLORS.amber;
-      ctx.beginPath();
-      ctx.moveTo(0, -9);
-      ctx.lineTo(10, -2 + flap * 0.6);
-      ctx.lineTo(7, 8);
-      ctx.lineTo(-7, 8);
-      ctx.lineTo(-10, -2 + flap * 0.6);
-      ctx.closePath();
-      ctx.fill();
-
-      ctx.fillStyle = COLORS.orange;
-      ctx.fillRect(-5, 0, 10, 4);
-      ctx.fillStyle = COLORS.bg;
-      ctx.fillRect(-4, -5, 3, 3);
-      ctx.fillRect(1, -5, 3, 3);
+      drawPixelSprite16(ctx, frame === 0 ? SPRITES_16.bee0 : SPRITES_16.bee1, PIXEL_PALETTES.bee, 1.75);
     }
     ctx.restore();
   }

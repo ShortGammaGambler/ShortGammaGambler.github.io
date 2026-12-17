@@ -156,8 +156,43 @@ main,header,footer{position:relative;z-index:1;}
   box-shadow:0 10px 34px rgba(10,37,64,.09),0 1px 0 rgba(255,255,255,.9) inset;
   position:sticky;top:16px;
 }
-.brand{display:flex;align-items:center;gap:11px;flex:0 0 auto;}
+.brand{display:flex;align-items:center;gap:11px;flex:0 0 auto;position:relative;transition:transform .18s ease,filter .18s ease;}
+.brand:hover{filter:drop-shadow(0 0 8px rgba(31,191,117,.36));}
+.brand.qeg-pulse{transform:scale(.96);filter:drop-shadow(0 0 12px rgba(245,130,31,.58));}
 .brand-mark{width:42px;height:42px;border-radius:13px;box-shadow:0 6px 16px rgba(10,37,64,.22);}
+.qeg-hint-toast{
+  position:fixed;bottom:24px;left:24px;z-index:9999;
+  padding:8px 15px;border-radius:999px;
+  background:#081826;color:#34D399;
+  border:1px solid rgba(52,211,153,.45);
+  font-family:var(--qe-mono);font-size:12px;font-weight:700;letter-spacing:.04em;
+  box-shadow:0 12px 28px rgba(4,16,28,.34);
+  opacity:0;transform:translateY(6px);
+  transition:opacity .18s ease,transform .18s ease;
+  pointer-events:none;
+}
+.qeg-hint-toast.visible{opacity:1;transform:translateY(0);}
+.qeg-afterhours-wrap{display:flex;justify-content:flex-start;margin-top:10px;}
+.qeg-afterhours{
+  display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;
+  padding:6px 12px 6px 14px;border-radius:999px;
+  background:#081826;color:#DCE8F5;
+  border:1px solid rgba(138,228,242,.24);
+  font-family:var(--qe-mono);font-size:11.5px;font-weight:600;letter-spacing:.03em;
+  box-shadow:0 8px 22px rgba(10,37,64,.16);
+}
+.qeg-afterhours .qeg-ah-dot{width:7px;height:7px;border-radius:50%;background:var(--qe-orange);box-shadow:0 0 0 3px rgba(245,130,31,.24);flex:0 0 auto;}
+.qeg-afterhours strong{color:#34D399;font-weight:700;}
+.qeg-afterhours button{
+  appearance:none;border:0;background:rgba(255,255,255,.08);color:#CBD5E1;
+  width:20px;height:20px;border-radius:999px;display:inline-grid;place-items:center;
+  font-size:13px;line-height:1;cursor:pointer;transition:background .15s,color .15s;
+}
+.qeg-afterhours button:hover{background:rgba(245,130,31,.24);color:#fff;}
+@media (max-width:640px){
+  .qeg-hint-toast{top:74px;left:16px;right:16px;text-align:center;}
+  .qeg-afterhours{font-size:11px;padding:6px 10px 6px 12px;}
+}
 .brand-word{line-height:1.05;}
 .brand-word b{display:block;font-family:var(--qe-display);font-size:14px;font-weight:800;letter-spacing:.12em;color:var(--qe-ink);}
 .brand-word span{display:block;font-family:var(--qe-display);font-size:10.5px;font-weight:800;letter-spacing:.10em;margin-top:3px;}
@@ -552,23 +587,31 @@ html.dark .demo-flag{color:#FBBF24;background:rgba(245,130,31,.14);border-color:
 html.dark .preview-launch{color:#8AE4F2;background:rgba(19,168,158,.16);border-color:rgba(138,228,242,.26);}
 html.dark .preview-launch:hover{background:rgba(41,98,255,.22);border-color:rgba(41,98,255,.55);color:#fff;}
 
-.preview-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;}
+.preview-tabs{
+  display:inline-flex;flex-wrap:wrap;gap:6px;margin-bottom:16px;
+  padding:6px;border-radius:16px;
+  background:#081826;
+  border:1px solid rgba(138,228,242,.20);
+  box-shadow:0 12px 30px rgba(10,37,64,.16);
+  max-width:100%;
+}
 .preview-tab{
   display:inline-flex;align-items:center;gap:8px;cursor:pointer;
   font-family:var(--qe-font);font-size:13.5px;font-weight:700;
-  padding:9px 16px;border-radius:12px;
-  color:var(--qe-ink);background:rgba(255,255,255,.78);
-  border:1px solid rgba(10,37,64,.11);box-shadow:var(--qe-shadow-sm);
+  padding:9px 15px;border-radius:11px;
+  color:#CBD5E1;background:rgba(13,34,54,.68);
+  border:1px solid rgba(138,228,242,.12);
   transition:all .18s ease;
 }
-.preview-tab i{width:7px;height:7px;border-radius:50%;background:var(--qe-slate-soft);transition:background .18s,box-shadow .18s;}
-.preview-tab:hover{transform:translateY(-1px);border-color:rgba(41,98,255,.42);}
+.preview-tab i{width:7px;height:7px;border-radius:50%;background:#64748B;transition:background .18s,box-shadow .18s;}
+.preview-tab:hover{transform:translateY(-1px);color:#fff;background:rgba(19,168,158,.18);border-color:rgba(138,228,242,.36);}
 .preview-tab.is-active{
   color:#fff;background:linear-gradient(105deg,#04484B 0%,#13A89E 100%);
-  border-color:rgba(138,228,242,.42);box-shadow:0 10px 24px rgba(19,168,158,.28);
+  border-color:rgba(138,228,242,.48);box-shadow:0 8px 22px rgba(19,168,158,.30);
 }
 .preview-tab.is-active i{background:#8AE4F2;box-shadow:0 0 0 3px rgba(138,228,242,.28);}
-html.dark .preview-tab{color:#CBD5E1;background:rgba(8,29,44,.82);border-color:rgba(138,228,242,.16);}
+html.dark .preview-tabs{background:rgba(5,14,24,.90);border-color:rgba(138,228,242,.16);box-shadow:0 14px 32px rgba(0,0,0,.38);}
+html.dark .preview-tab{color:#CBD5E1;background:rgba(8,29,44,.82);border-color:rgba(138,228,242,.14);}
 html.dark .preview-tab:hover{color:#fff;border-color:rgba(41,98,255,.55);}
 html.dark .preview-tab.is-active{
   color:#fff;background:linear-gradient(105deg,rgba(19,168,158,.36) 0%,rgba(41,98,255,.32) 100%);
@@ -631,13 +674,14 @@ html.dark .preview-tab.is-active{
 .preview-thumbs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:14px;}
 .preview-thumb{
   display:flex;flex-direction:column;gap:7px;padding:7px;border-radius:14px;cursor:pointer;text-align:left;
-  background:rgba(255,255,255,.78);border:1px solid rgba(10,37,64,.10);box-shadow:var(--qe-shadow-sm);
+  background:#081826;border:1px solid rgba(138,228,242,.18);box-shadow:0 10px 24px rgba(10,37,64,.16);
   transition:transform .18s,border-color .18s,box-shadow .18s;
 }
 .preview-thumb img{width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top center;border-radius:9px;background:#050B11;}
-.preview-thumb span{font-family:var(--qe-mono);font-size:11px;font-weight:700;color:var(--qe-ink);padding:0 3px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.preview-thumb:hover{transform:translateY(-2px);border-color:rgba(41,98,255,.45);}
-.preview-thumb.is-active{border-color:#13A89E;box-shadow:0 0 0 2px rgba(19,168,158,.32),0 10px 24px rgba(19,168,158,.20);}
+.preview-thumb span{font-family:var(--qe-mono);font-size:11px;font-weight:700;color:#CBD5E1;padding:0 3px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.preview-thumb:hover{transform:translateY(-2px);border-color:rgba(138,228,242,.48);}
+.preview-thumb.is-active{border-color:#13A89E;box-shadow:0 0 0 2px rgba(19,168,158,.34),0 12px 26px rgba(10,37,64,.24);}
+.preview-thumb.is-active span{color:#8AE4F2;}
 html.dark .preview-thumb{background:rgba(8,29,44,.84);border-color:rgba(138,228,242,.15);}
 html.dark .preview-thumb span{color:#CBD5E1;}
 html.dark .preview-thumb.is-active{border-color:#8AE4F2;box-shadow:0 0 0 2px rgba(138,228,242,.28),0 12px 26px rgba(19,168,158,.24);}
@@ -674,6 +718,8 @@ html.dark .preview-thumb.is-active span{color:#8AE4F2;}
   .stage-pills{justify-content:flex-start;}
 }
 @media (max-width:560px){
+  .preview-tabs{width:100%;padding:5px;gap:5px;}
+  .preview-tab{font-size:12px;padding:8px 11px;flex:1 1 auto;justify-content:center;}
   .preview-thumbs{grid-template-columns:repeat(2,minmax(0,1fr));}
   .stage-zoom span{display:none;}
 }
@@ -802,7 +848,7 @@ html.dark .preview-thumb.is-active span{color:#8AE4F2;}
 <header class="nav-shell">
   <div class="wrap">
     <nav class="nav">
-      <a class="brand" href="/" aria-label="QuantumEdge Alpha home">
+      <a class="brand" href="/" aria-label="QuantumEdge Alpha home" title="QuantumEdge Alpha — tap 5× for off-hours mode">
         <img class="brand-mark" src="/assets/brand/mark.svg" alt="" width="42" height="42" />
         <span class="brand-word"><b>QUANTUM</b><span><span class="e">EDGE</span> <span class="a">ALPHA</span></span></span>
       </a>
@@ -998,6 +1044,7 @@ html.dark .preview-thumb.is-active span{color:#8AE4F2;}
           <details><summary>Are the trades and P&amp;L on this site real?</summary><p>No. This is a demonstration build: accounts, positions, trades, scanner candidates, and performance figures are synthetic and generated for illustration. Hypothetical results do not reflect real liquidity, fills, or costs and are not indicative of future results.</p></details>
           <details><summary>How is position size calculated?</summary><p>The sizing module illustrates Kelly-criterion and fractional-Kelly methods. Its output depends entirely on the win-rate and payoff inputs supplied, so it is shown to explain a method — not to recommend risking a specific percentage of your capital.</p></details>
           <details><summary>Can I cancel at any time?</summary><p>Yes. Plans renew automatically until cancelled, and you can cancel from your account settings at any time. Access continues to the end of the paid term; see the <a href="/terms.html">Terms of Use</a> for billing detail.</p></details>
+          <details><summary>What do 0DTE traders do after the 4:00 PM bell?</summary><p>Review your Greek surfaces and CVaR scenarios — or tap the QuantumEdge Alpha logo five times (desktop or mobile) for a hidden after-hours arcade stress test.</p></details>
         </div>
     </section>
 
@@ -1835,7 +1882,7 @@ html.dark .preview-thumb.is-active span{color:#8AE4F2;}
     if(loading) return;
     loading = true;
     var s = document.createElement('script');
-    s.src = '/assets/galaga-egg.js?v=2';
+    s.src = '/assets/galaga-egg.js?v=3';
     s.defer = true;
     document.head.appendChild(s);
   }
@@ -1850,13 +1897,34 @@ html.dark .preview-thumb.is-active span{color:#8AE4F2;}
       if(word === 'galaga'){ word = ''; launch(); }
     }
   });
-  var homeNavTimer = 0;
+  var homeNavTimer = 0, toastTimer = 0;
+  var hintMessages = {
+    2: 'Signal detected\u2026 2/5',
+    3: 'Calibrating quantum thrusters\u2026 3/5',
+    4: 'Arcade override ready\u2026 4/5'
+  };
+  var toast = document.createElement('div');
+  toast.className = 'qeg-hint-toast';
+  toast.setAttribute('role', 'status');
+  toast.setAttribute('aria-live', 'polite');
+  document.body.appendChild(toast);
+
+  function showHint(msg){
+    clearTimeout(toastTimer);
+    if(!msg){ toast.classList.remove('visible'); return; }
+    toast.textContent = msg;
+    toast.classList.add('visible');
+    toastTimer = setTimeout(function(){ toast.classList.remove('visible'); }, 1800);
+  }
+
   document.querySelectorAll('.brand').forEach(function(b){
     b.addEventListener('click', function(e){
       var onHome = location.pathname === '/' || location.pathname === '/index.html';
       if(onHome) e.preventDefault();
       var now = Date.now();
-      if(now - lastTap < 650){
+      b.classList.add('qeg-pulse');
+      setTimeout(function(){ b.classList.remove('qeg-pulse'); }, 160);
+      if(now - lastTap < 900){
         e.preventDefault();
         clearTimeout(homeNavTimer);
         taps++;
@@ -1870,15 +1938,53 @@ html.dark .preview-thumb.is-active span{color:#8AE4F2;}
         }
       }
       lastTap = now;
+      if(hintMessages[taps]){ showHint(hintMessages[taps]); }
       if(taps >= 5){
         clearTimeout(homeNavTimer);
         taps = 0;
         lastTap = 0;
+        showHint('');
         e.preventDefault();
         launch();
       }
     });
   });
+
+  // After-hours off-market pill (outside Mon-Fri 9:30-16:00 ET)
+  try {
+    var isMarketOpenET = (function(){
+      var parts = {};
+      new Intl.DateTimeFormat('en-US', {
+        timeZone: 'America/New_York',
+        weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false
+      }).formatToParts(new Date()).forEach(function(p){ parts[p.type] = p.value; });
+      if(parts.weekday === 'Sat' || parts.weekday === 'Sun') return false;
+      var mins = Number(parts.hour) * 60 + Number(parts.minute);
+      return mins >= 570 && mins < 960;
+    })();
+    if(!isMarketOpenET && !sessionStorage.getItem('qeg_afterhours_dismissed')){
+      var navWrap = document.querySelector('.nav-shell .wrap');
+      if(navWrap){
+        var ahWrap = document.createElement('div');
+        ahWrap.className = 'qeg-afterhours-wrap';
+        ahWrap.innerHTML = '<span class="qeg-afterhours"><i class="qeg-ah-dot" aria-hidden="true"></i>Markets closed &middot; Tap logo <strong>5&times;</strong> for off-hours mode<button type="button" aria-label="Dismiss">&times;</button></span>';
+        ahWrap.querySelector('button').addEventListener('click', function(){
+          try { sessionStorage.setItem('qeg_afterhours_dismissed', '1'); } catch(err) {}
+          ahWrap.remove();
+        });
+        navWrap.appendChild(ahWrap);
+      }
+    }
+  } catch(err) {}
+
+  // Developer console Easter egg clue
+  try {
+    console.log(
+      '%c QUANTUM EDGE ALPHA %c Off-hours arcade detected. Tap the top-left logo 5\u00d7 (or type "galaga") to launch Quantum Galaga.',
+      'background:#081826;color:#34D399;font-weight:700;padding:4px 8px;border-radius:4px 0 0 4px;',
+      'background:#F5821F;color:#0A2540;font-weight:700;padding:4px 8px;border-radius:0 4px 4px 0;'
+    );
+  } catch(err) {}
 })();
 </script>
 </body>
