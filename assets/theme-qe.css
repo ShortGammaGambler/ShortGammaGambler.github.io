@@ -78,7 +78,40 @@ html.dark ::-webkit-scrollbar-thumb:hover{background:rgba(19,168,158,.82);}
 .qe-grad-text-orange{background:var(--qe-grad-orange);-webkit-background-clip:text;background-clip:text;color:transparent;}
 .qe-glass{background:var(--qe-glass);backdrop-filter:blur(14px) saturate(150%);-webkit-backdrop-filter:blur(14px) saturate(150%);border:1px solid rgba(255,255,255,.65);box-shadow:var(--qe-shadow-md);}
 
-/* Unified QuantumEdge Alpha brand alignment for app.html terminal (Banner Orange + Emerald + Cyan) */
+/* Unified QuantumEdge Alpha brand alignment for app.html terminal (Banner Orange + Emerald + Deep Navy) */
+:root{
+  --ax-bg:#F1F6FC!important;
+  --ax-surface:#FFFFFF!important;
+  --ax-surface-2:#EEF3F9!important;
+  --ax-text:#0A2540!important;
+  --ax-cyan:#E06A0C!important;
+  --ax-cyan-dim:rgba(245,130,31,.13)!important;
+  --ax-border-strong:rgba(245,130,31,.42)!important;
+  --ax-amber:#F5821F!important;
+  --ax-amber-dim:rgba(245,130,31,.14)!important;
+  --ax-emerald:#12A566!important;
+  --ax-emerald-dim:rgba(31,191,117,.14)!important;
+  --ax-teal:#1FBF75!important;
+  --ax-cobalt:#0A2540!important;
+  --ax-violet:#F5821F!important;
+}
+html.dark{
+  --ax-bg:#050B11!important;
+  --ax-bg-elev:#081826!important;
+  --ax-surface:#0A192F!important;
+  --ax-surface-2:#0E2238!important;
+  --ax-cyan:#FFB13B!important;
+  --ax-cyan-dim:rgba(245,130,31,.16)!important;
+  --ax-border:rgba(138,228,242,.15)!important;
+  --ax-border-strong:rgba(245,130,31,.48)!important;
+  --ax-amber:#F5821F!important;
+  --ax-amber-dim:rgba(245,130,31,.18)!important;
+  --ax-emerald:#1FBF75!important;
+  --ax-emerald-dim:rgba(31,191,117,.18)!important;
+  --ax-teal:#1FBF75!important;
+  --ax-cobalt:#39C7E8!important;
+  --ax-violet:#FFB13B!important;
+}
 html.dark body{background-color:#050B11!important;}
 #root [class*="text-violet-"],#root [class*="text-purple-"]{color:#FFB13B!important;}
 #root [class*="border-violet-"],#root [class*="border-purple-"]{border-color:rgba(245,130,31,.42)!important;}
