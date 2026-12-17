@@ -763,6 +763,36 @@ html.dark .preview-thumb.is-active span{color:#FFB13B;}
   .nav-actions .nav-cta{display:none;}
   .nav-toggle{display:inline-flex;}
 }
+/* ---- dynamic glassmorphism, scroll reveal & tactile feedback ---- */
+.card,.disc-card,.about-copy{
+  backdrop-filter:blur(14px) saturate(165%);
+  -webkit-backdrop-filter:blur(14px) saturate(165%);
+  transition:transform .28s cubic-bezier(.22,1,.36,1),box-shadow .28s ease,border-color .24s ease,background .24s ease;
+}
+.card:hover,.disc-card:hover{
+  transform:translateY(-5px);
+  border-color:rgba(245,130,31,.36);
+  box-shadow:0 20px 44px rgba(10,37,64,.13),0 0 0 1px rgba(245,130,31,.14) inset,0 1px 0 rgba(255,255,255,.85) inset;
+}
+.btn,.preview-tab,.preview-thumb,.contact-item,.theme-btn,.stage-zoom{
+  transition:transform .2s cubic-bezier(.22,1,.36,1),box-shadow .22s ease,border-color .2s ease,background .2s ease,color .2s ease;
+}
+.btn:active,.preview-tab:active,.preview-thumb:active,.contact-item:active,.theme-btn:active,.stage-zoom:active{
+  transform:scale(.97) translateY(1px)!important;
+}
+.qe-reveal{
+  opacity:0;
+  transform:translateY(22px) scale(.985);
+  transition:opacity .62s cubic-bezier(.22,1,.36,1),transform .62s cubic-bezier(.22,1,.36,1);
+  will-change:opacity,transform;
+}
+.qe-reveal.is-visible{
+  opacity:1;
+  transform:translateY(0) scale(1);
+}
+@media (prefers-reduced-motion:reduce){
+  .qe-reveal{opacity:1!important;transform:none!important;transition:none!important;}
+}
 </style>
 <style>
 /* ---- perf: skip layout/paint work for below-the-fold blocks ---- */
@@ -2054,6 +2084,34 @@ html.dark .preview-thumb.is-active span{color:#FFB13B;}
       'background:#081826;color:#34D399;font-weight:700;padding:4px 8px;border-radius:4px 0 0 4px;',
       'background:#F5821F;color:#0A2540;font-weight:700;padding:4px 8px;border-radius:0 4px 4px 0;'
     );
+  } catch(err) {}
+
+  // Scroll-reveal observer & subtle mobile haptic feedback
+  try {
+    var prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(!prefersReduced && 'IntersectionObserver' in window){
+      var targets = document.querySelectorAll('.preview-stage, .card, .band, .faq, .disc-card, .about-copy, .about-contact');
+      var io = new IntersectionObserver(function(entries){
+        entries.forEach(function(en){
+          if(en.isIntersecting){
+            en.target.classList.add('is-visible');
+            io.unobserve(en.target);
+          }
+        });
+      }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
+      targets.forEach(function(el, idx){
+        el.classList.add('qe-reveal');
+        el.style.transitionDelay = ((idx % 4) * 55) + 'ms';
+        io.observe(el);
+      });
+    }
+    if(navigator.vibrate){
+      document.addEventListener('click', function(e){
+        if(e.target && e.target.closest('.btn, .preview-tab, .preview-thumb, .brand, .contact-item, .theme-btn')){
+          try { navigator.vibrate(10); } catch(err) {}
+        }
+      }, { passive: true });
+    }
   } catch(err) {}
 })();
 </script>
