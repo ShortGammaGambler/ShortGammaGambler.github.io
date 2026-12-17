@@ -20,12 +20,12 @@
 
   --qe-cyan:#39C7E8;
   --qe-rose:#FF4D6D;
-  --qe-teal:#13A89E;
-  --qe-teal-deep:#04484B;
+  --qe-teal:#1FBF75;
+  --qe-teal-deep:#0B4F3A;
   --qe-ice:#8AE4F2;
-  --qe-cobalt:#2962FF;
-  --qe-crimson:#E63946;
-  --qe-violet:#8B5CF6;
+  --qe-cobalt:#39C7E8;
+  --qe-crimson:#F5821F;
+  --qe-violet:#F5821F;
 
   --qe-bg:#F1F6FC;
   --qe-bg-2:#E3EEF9;
@@ -77,3 +77,14 @@ html.dark ::-webkit-scrollbar-thumb:hover{background:rgba(19,168,158,.82);}
 .qe-grad-text-green{background:var(--qe-grad-green);-webkit-background-clip:text;background-clip:text;color:transparent;}
 .qe-grad-text-orange{background:var(--qe-grad-orange);-webkit-background-clip:text;background-clip:text;color:transparent;}
 .qe-glass{background:var(--qe-glass);backdrop-filter:blur(14px) saturate(150%);-webkit-backdrop-filter:blur(14px) saturate(150%);border:1px solid rgba(255,255,255,.65);box-shadow:var(--qe-shadow-md);}
+
+/* Unified QuantumEdge Alpha brand alignment for app.html terminal (Banner Orange + Emerald + Cyan) */
+html.dark body{background-color:#050B11!important;}
+#root [class*="text-violet-"],#root [class*="text-purple-"]{color:#FFB13B!important;}
+#root [class*="border-violet-"],#root [class*="border-purple-"]{border-color:rgba(245,130,31,.42)!important;}
+#root [class*="bg-violet-"],#root [class*="bg-purple-"]{background-color:rgba(245,130,31,.16)!important;}
+#root [class*="text-amber-"]{color:#F5821F!important;}
+#root [class*="border-amber-"]{border-color:rgba(245,130,31,.48)!important;}
+#root [class*="bg-teal-"],#root [class*="bg-[#13A89E]"]{background-color:rgba(31,191,117,.18)!important;}
+#root [class*="text-teal-"],#root [class*="text-[#13A89E]"]{color:#1FBF75!important;}
+#root [class*="border-teal-"],#root [class*="border-[#13A89E]"]{border-color:rgba(31,191,117,.45)!important;}
