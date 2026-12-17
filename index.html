@@ -202,7 +202,7 @@ main,header,footer{position:relative;z-index:1;}
 .nav-links{display:flex;align-items:center;gap:30px;margin-left:auto;margin-right:auto;}
 .nav-links a{
   font-size:14.5px;font-weight:600;color:#25384F;letter-spacing:.01em;
-  padding:6px 2px;position:relative;transition:color .18s;
+  padding:6px 2px;position:relative;transition:color .18s;white-space:nowrap;
 }
 .nav-links a::after{
   content:"";position:absolute;left:0;right:0;bottom:-2px;height:2px;border-radius:2px;
@@ -423,6 +423,42 @@ h2.section-title{font-size:clamp(21px,2.2vw,27px);font-weight:800;letter-spacing
 .stats{display:flex;gap:clamp(18px,3vw,40px);flex-wrap:wrap;}
 .stat b{display:block;font-family:var(--qe-mono);font-size:clamp(18px,2.2vw,24px);color:#fff;letter-spacing:-.02em;}
 .stat span{display:block;margin-top:5px;font-family:var(--qe-mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#7E97AE;}
+
+/* --------------------------------------------------------- about & contact */
+.about-sec{padding:clamp(24px,3.5vw,44px) 0 clamp(44px,5.5vw,72px);}
+.about-grid{
+  display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:24px;align-items:stretch;
+}
+.about-copy{
+  background:rgba(255,255,255,.82);border:1px solid var(--qe-line);border-radius:22px;
+  padding:clamp(24px,3vw,34px);box-shadow:var(--qe-shadow-sm);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  display:flex;flex-direction:column;justify-content:center;
+}
+.about-copy .eyebrow{margin-bottom:14px;align-self:flex-start;}
+.about-copy p{margin-top:14px;font-size:14.5px;line-height:1.68;color:var(--qe-slate);}
+.about-contact{
+  background:linear-gradient(158deg,#081826 0%,#0A192F 62%,#050B11 100%);
+  border:1px solid rgba(138,228,242,.20);border-radius:22px;
+  padding:clamp(24px,3vw,32px);color:#EAF3FB;
+  box-shadow:0 18px 44px rgba(4,16,28,.24);
+  display:flex;flex-direction:column;justify-content:space-between;gap:18px;
+}
+.about-contact h3{font-family:var(--qe-display);font-size:16px;letter-spacing:.06em;text-transform:uppercase;color:#fff;}
+.about-contact-sub{margin-top:6px;font-size:13.5px;line-height:1.58;color:#9FB6CC;}
+.contact-list{display:grid;gap:10px;}
+.contact-item{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:11px 14px;border-radius:12px;
+  background:rgba(13,34,54,.72);border:1px solid rgba(138,228,242,.14);
+  transition:border-color .18s,background .18s,transform .18s;
+}
+.contact-item:hover{border-color:rgba(245,130,31,.55);background:rgba(245,130,31,.12);transform:translateY(-1px);}
+.contact-item span{font-family:var(--qe-mono);font-size:11px;letter-spacing:.10em;text-transform:uppercase;color:#8AE4F2;}
+.contact-item strong{font-family:var(--qe-mono);font-size:12.5px;font-weight:700;color:#FFB13B;word-break:break-all;text-align:right;}
+html.dark .about-copy{background:linear-gradient(158deg,rgba(8,32,46,.86) 0%,rgba(10,25,47,.88) 100%);border-color:rgba(138,228,242,.14);}
+html.dark .about-copy p{color:#94A3B8;}
+@media (max-width:860px){.about-grid{grid-template-columns:1fr;}}
 
 /* ---------------------------------------------------------- footer */
 footer{border-top:1px solid var(--qe-line);padding:30px 0 44px;background:rgba(255,255,255,.5);}
@@ -857,7 +893,7 @@ html.dark .preview-thumb.is-active span{color:#FFB13B;}
         <a href="#features">Technology</a>
         <a href="/app.html">Solutions</a>
         <a href="#capabilities">Research</a>
-        <a href="#footer">About Us</a>
+        <a href="#about">About Us</a>
       </div>
       <div class="nav-actions">
         <button type="button" class="theme-btn" id="qe-theme-toggle" aria-label="Toggle dark theme" title="Toggle theme">
@@ -1093,6 +1129,41 @@ html.dark .preview-thumb.is-active span{color:#FFB13B;}
           <a href="/terms.html">Terms of use</a>
           <a href="/privacy.html">Privacy policy</a>
         </p>
+      </div>
+    </section>
+
+    <section class="about-sec" id="about">
+      <div class="about-grid">
+        <div class="about-copy">
+          <span class="eyebrow"><i></i>About QuantumEdge Alpha &middot; Our Mission</span>
+          <h2 class="section-title">Stop being the liquidity.</h2>
+          <p>Information asymmetry isn&rsquo;t a glitch in modern markets &mdash; it&rsquo;s a feature built into the market structure. Institutional desks operate with real-time visibility into dealer gamma, vanna, charm, volatility surfaces, and regime shifts, while self-directed traders are left reacting to lagging price charts and serving as exit liquidity.</p>
+          <p>QuantumEdge Alpha was built to level that field &mdash; putting transparent dealer-exposure models, arbitrage-free SVI volatility manifolds, 3-state HMM regime detection, and disciplined fractional-Kelly risk sizing into one workspace. Strictly educational and informational software, zero hype, and full transparency.</p>
+        </div>
+        <div class="about-contact">
+          <div>
+            <h3>Contact &amp; Channels</h3>
+            <p class="about-contact-sub">Questions about the platform, research notebooks, or institutional feedback? Reach out directly.</p>
+          </div>
+          <div class="contact-list">
+            <a class="contact-item" href="mailto:support@quantumedgealpha.com">
+              <span>Support</span>
+              <strong>support@quantumedgealpha.com</strong>
+            </a>
+            <a class="contact-item" href="mailto:legal@quantumedgealpha.com">
+              <span>Legal</span>
+              <strong>legal@quantumedgealpha.com</strong>
+            </a>
+            <a class="contact-item" href="https://x.com/QuantumEdgeAlpha" target="_blank" rel="noopener noreferrer">
+              <span>X / Twitter</span>
+              <strong>@QuantumEdgeAlpha</strong>
+            </a>
+            <a class="contact-item" href="https://github.com/ShortGammaGambler" target="_blank" rel="noopener noreferrer">
+              <span>GitHub</span>
+              <strong>github.com/ShortGammaGambler</strong>
+            </a>
+          </div>
+        </div>
       </div>
     </section>
   </div>
