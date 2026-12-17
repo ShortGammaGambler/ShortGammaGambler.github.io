@@ -78,7 +78,7 @@ html.dark ::-webkit-scrollbar-thumb:hover{background:rgba(19,168,158,.82);}
 .qe-grad-text-orange{background:var(--qe-grad-orange);-webkit-background-clip:text;background-clip:text;color:transparent;}
 .qe-glass{background:var(--qe-glass);backdrop-filter:blur(14px) saturate(150%);-webkit-backdrop-filter:blur(14px) saturate(150%);border:1px solid rgba(255,255,255,.65);box-shadow:var(--qe-shadow-md);}
 
-/* Unified QuantumEdge Alpha brand alignment for app.html terminal (Banner Orange + Purple + Electric Blue + Emerald) */
+/* Unified QuantumEdge Alpha brand alignment for app.html terminal (Banner Orange + Purple + Electric Blue + Emerald — ZERO Red) */
 html[data-theme="light"],html:not(.dark):not([data-theme="dark"]){
   --ax-bg:#F1F6FC!important;
   --ax-surface:#FFFFFF!important;
@@ -89,6 +89,8 @@ html[data-theme="light"],html:not(.dark):not([data-theme="dark"]){
   --ax-border-strong:rgba(245,130,31,.45)!important;
   --ax-amber:#F5821F!important;
   --ax-amber-dim:rgba(245,130,31,.15)!important;
+  --ax-crimson:#E06A0C!important;
+  --ax-crimson-dim:rgba(245,130,31,.15)!important;
   --ax-emerald:#12A566!important;
   --ax-emerald-dim:rgba(31,191,117,.14)!important;
   --ax-teal:#1FBF75!important;
@@ -106,6 +108,8 @@ html[data-theme="dark"],html.dark{
   --ax-border-strong:rgba(245,130,31,.55)!important;
   --ax-amber:#F5821F!important;
   --ax-amber-dim:rgba(245,130,31,.20)!important;
+  --ax-crimson:#F5821F!important;
+  --ax-crimson-dim:rgba(245,130,31,.20)!important;
   --ax-emerald:#1FBF75!important;
   --ax-emerald-dim:rgba(31,191,117,.18)!important;
   --ax-teal:#1FBF75!important;
@@ -113,8 +117,9 @@ html[data-theme="dark"],html.dark{
   --ax-violet:#A78BFA!important;
 }
 html.dark body{background-color:#050B11!important;}
-#root [class*="text-amber-"]{color:#F5821F!important;}
-#root [class*="border-amber-"]{border-color:rgba(245,130,31,.48)!important;}
+#root [class*="text-amber-"],#root [class*="text-rose-"],#root [class*="text-red-"]{color:#F5821F!important;}
+#root [class*="border-amber-"],#root [class*="border-rose-"],#root [class*="border-red-"]{border-color:rgba(245,130,31,.48)!important;}
+#root [class*="bg-rose-"],#root [class*="bg-red-"]{background-color:rgba(245,130,31,.16)!important;}
 #root [class*="bg-teal-"],#root [class*="bg-[#13A89E]"]{background-color:rgba(31,191,117,.18)!important;}
 #root [class*="text-teal-"],#root [class*="text-[#13A89E]"]{color:#1FBF75!important;}
 #root [class*="border-teal-"],#root [class*="border-[#13A89E]"]{border-color:rgba(31,191,117,.45)!important;}
