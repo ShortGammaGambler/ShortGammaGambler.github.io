@@ -638,23 +638,27 @@
     return enemies;
   }
 
+  var CHALLENGING_PER_WAVE = 24;
+  var CHALLENGING_WAVES = 5;
+  var CHALLENGING_TOTAL = CHALLENGING_PER_WAVE * CHALLENGING_WAVES;
+
   function spawnChallengingWave(g, waveIdx) {
     var enemies = [];
     g.challengingWaveHits = 0;
-    for (var i = 0; i < 8; i++) {
+    for (var i = 0; i < CHALLENGING_PER_WAVE; i++) {
       var type;
       if (waveIdx === 0) {
         type = 'bee';
       } else if (waveIdx === 1 || waveIdx === 3) {
         type = 'butterfly';
       } else if (waveIdx === 2) {
-        type = (i % 2 === 0) ? 'boss' : 'butterfly';
+        type = (i % 3 === 0) ? 'boss' : 'butterfly';
       } else {
-        type = (i % 2 === 0) ? 'boss' : 'bee';
+        type = (i % 3 === 0) ? 'boss' : 'bee';
       }
       enemies.push({
         id: g.nextEnemyId++,
-        row: 0,
+        row: i % 3,
         col: i,
         type: type,
         hp: 1,
@@ -666,8 +670,8 @@
         state: 'challenging',
         chalWave: waveIdx,
         chalIdx: i,
-        chalT: -i * 0.16,
-        chalDur: waveIdx >= 3 ? 3.2 : 3.55,
+        chalT: -Math.floor(i / 2) * 0.10 - (i % 2) * 0.035,
+        chalDur: waveIdx >= 3 ? 3.5 : 3.85,
         angle: 0,
         alive: true
       });
@@ -678,33 +682,34 @@
   function evalChallengingPath(waveIdx, t, idx) {
     var x, y;
     var u = Math.max(0, Math.min(1, t));
+    var lane = ((idx % 3) - 1) * 26;
     if (waveIdx === 0) {
-      // Left-to-right high loop-de-loop
+      // Left-to-right high loop-de-loop (3 parallel lanes)
       x = -26 + u * (W + 52) + Math.sin(u * Math.PI * 2) * 52;
-      y = 95 + Math.sin(u * Math.PI) * 215 - Math.sin(u * Math.PI * 2) * 68;
+      y = 95 + lane + Math.sin(u * Math.PI) * 215 - Math.sin(u * Math.PI * 2) * 68;
     } else if (waveIdx === 1) {
-      // Right-to-left swooping figure-8
+      // Right-to-left swooping figure-8 (3 parallel lanes)
       x = W + 26 - u * (W + 52) + Math.sin(u * Math.PI * 2) * 64;
-      y = 110 + Math.sin(u * Math.PI) * 240 + Math.sin(u * Math.PI * 3) * 42;
+      y = 110 + lane + Math.sin(u * Math.PI) * 240 + Math.sin(u * Math.PI * 3) * 42;
     } else if (waveIdx === 2) {
       // Dual crossing streams from top-left and top-right
       var dir = (idx % 2 === 0) ? 1 : -1;
       var startX = dir > 0 ? -24 : W + 24;
       x = startX + dir * u * (W + 48) + Math.sin(u * Math.PI * 2) * 44 * dir;
-      y = 60 + Math.sin(u * Math.PI) * 290;
+      y = 65 + lane + Math.sin(u * Math.PI) * 285;
     } else if (waveIdx === 3) {
       // Center-outward sweeping diamond arc
       var side = (idx % 2 === 0) ? -1 : 1;
-      x = W / 2 + side * (Math.sin(u * Math.PI * 1.15) * (W * 0.44) + u * 80);
+      x = W / 2 + side * (Math.sin(u * Math.PI * 1.15) * (W * 0.44) + u * 80) + lane * 0.6;
       y = -20 + u * 370 - Math.sin(u * Math.PI * 2) * 58;
     } else {
       // Fast twin S-curves from both sides
-      var sDir = (idx < 4) ? 1 : -1;
+      var sDir = (idx < CHALLENGING_PER_WAVE / 2) ? 1 : -1;
       var sStart = sDir > 0 ? -28 : W + 28;
       x = sStart + sDir * u * (W + 56);
-      y = 200 + Math.sin(u * Math.PI * 2.5) * 145;
+      y = 200 + lane + Math.sin(u * Math.PI * 2.5) * 140;
     }
-    return { x: x, y: Math.min(H - 115, y) };
+    return { x: x, y: Math.max(24, Math.min(H - 115, y)) };
   }
 
   function evalEntryPos(e, slotX, slotY, t) {
@@ -738,7 +743,7 @@
     if (isChallengingStage(stageNum)) {
       g.isChallenging = true;
       g.challengingWave = 0;
-      g.challengingTotal = 40;
+      g.challengingTotal = CHALLENGING_TOTAL;
       g.challengingHits = 0;
       g.challengingWaveHits = 0;
       g.challengingPhase = 'intro';
@@ -746,7 +751,7 @@
       g.challengingBonus = 0;
       g.enemies = [];
       g.bannerText = 'CHALLENGING STAGE';
-      g.bannerSub = '40 TARGETS · NO ENEMY FIRE';
+      g.bannerSub = CHALLENGING_TOTAL + ' TARGETS · NO ENEMY FIRE';
       g.bannerTimer = 1.9;
       sfx.challengingStart();
     } else {
@@ -813,7 +818,7 @@
       pulseStep: 0,
       isChallenging: false,
       challengingWave: 0,
-      challengingTotal: 40,
+      challengingTotal: CHALLENGING_TOTAL,
       challengingHits: 0,
       challengingWaveHits: 0,
       challengingPhase: '',
@@ -1058,9 +1063,9 @@
       spawnBurst(e.x, e.y, COLORS.cyan, 14);
       spawnPopup(e.x, e.y, '+100', COLORS.amber);
       sfx.hit(e.type === 'boss');
-      if (g.challengingWaveHits === 8) {
-        addScore(1000);
-        spawnPopup(W / 2, H * 0.32, 'WAVE CLEAR +1000!', COLORS.emerald);
+      if (g.challengingWaveHits === CHALLENGING_PER_WAVE) {
+        addScore(2500);
+        spawnPopup(W / 2, H * 0.32, 'WAVE CLEAR +2500!', COLORS.emerald);
         sfx.bonusChime();
       }
       return;
@@ -1302,14 +1307,15 @@
 
       if (chalAlive === 0) {
         g.challengingWave += 1;
-        if (g.challengingWave < 5) {
+        if (g.challengingWave < CHALLENGING_WAVES) {
           spawnChallengingWave(g, g.challengingWave);
         } else {
           g.challengingPhase = 'tally';
           g.challengingTimer = 3.4;
-          g.challengingBonus = g.challengingHits === 40 ? 10000 : g.challengingHits * 100;
+          var isPerf = g.challengingHits >= g.challengingTotal;
+          g.challengingBonus = isPerf ? 30000 : g.challengingHits * 100;
           addScore(g.challengingBonus);
-          sfx.challengingEnd(g.challengingHits === 40);
+          sfx.challengingEnd(isPerf);
         }
       }
       return;
