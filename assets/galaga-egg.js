@@ -520,14 +520,15 @@
     return stageNum >= 3 && (stageNum - 3) % 4 === 0;
   }
 
-  // Dynamic 1981 Namco-style Difficulty Rank (0.0 .. 1.0) driven by accuracy, dual fighter & survival streak
+  // Dynamic 1981 Namco-style Difficulty Rank (0.0 .. 1.0), gently phased in after Stage 2
   function computeRank(g) {
     if (!g) return 0;
-    var acc = g.shotsFired >= 12 ? (g.shotsHit / g.shotsFired) : 0.45;
-    var accFactor = Math.max(0, Math.min(1, (acc - 0.35) / 0.50));
-    var streakFactor = Math.min(1, (g.streakStages || 0) / 5);
-    var dualBoost = (g.player && g.player.dualPermanent) ? 0.18 : 0;
-    return Math.max(0, Math.min(1, accFactor * 0.45 + streakFactor * 0.37 + dualBoost));
+    var stageEase = Math.min(1, Math.max(0, (g.stage - 2) / 6));
+    var acc = g.shotsFired >= 16 ? (g.shotsHit / g.shotsFired) : 0.45;
+    var accFactor = Math.max(0, Math.min(1, (acc - 0.40) / 0.50));
+    var streakFactor = Math.min(1, (g.streakStages || 0) / 6);
+    var dualBoost = (g.player && g.player.dualPermanent) ? 0.12 : 0;
+    return Math.max(0, Math.min(1, (accFactor * 0.40 + streakFactor * 0.36 + dualBoost) * stageEase));
   }
 
   function getRankTitle(accPct, stageNum) {
@@ -817,7 +818,7 @@
     } else {
       g.isChallenging = false;
       g.enemies = buildFormation(g, stageNum);
-      g.morphsLeft = stageNum >= 2 ? (stageNum >= 4 ? 2 : 1) : 0;
+      g.morphsLeft = stageNum >= 2 ? (stageNum >= 6 ? 2 : 1) : 0;
       g.nextSquadId = 1;
       g.squads = {};
       g.diveCooldown = 2.6;
@@ -1004,7 +1005,7 @@
   function triggerDive() {
     var g = state.game;
     if (g.isChallenging) return;
-    var maxDivers = g.stage <= 3 ? 1 : (g.stage <= 7 ? 2 : (g.stage <= 10 ? 3 : 4));
+    var maxDivers = g.stage <= 4 ? 1 : (g.stage <= 8 ? 2 : (g.stage <= 12 ? 3 : 4));
     var activeDivers = 0;
     var candidates = [];
     var i, e;
@@ -1526,8 +1527,8 @@
           }
           var rank = computeRank(g);
           var bspd = (g.stage <= 10
-            ? 125 + (g.stage - 1) * 9
-            : Math.min(310, 215 + (g.stage - 10) * 12)) * (0.94 + rank * 0.22);
+            ? 112 + (g.stage - 1) * 7
+            : Math.min(285, 182 + (g.stage - 10) * 10)) * (0.92 + rank * 0.12);
           g.enemyBullets.push({
             x: e.x,
             y: e.y + 10,
@@ -1707,15 +1708,15 @@
       }
     }
 
-    // Periodic dives (scaled by Dynamic Difficulty Rank)
+    // Periodic dives (gently scaled by Dynamic Difficulty Rank)
     g.diveCooldown -= dt;
     if (g.diveCooldown <= 0 && aliveCount > 0) {
       triggerDive();
-      var rankScale = 1.08 - computeRank(g) * 0.28;
+      var rankScale = 1.12 - computeRank(g) * 0.14;
       if (g.stage <= 10) {
-        g.diveCooldown = ((3.6 - (g.stage - 1) * 0.18) + Math.random() * 0.9) * rankScale;
+        g.diveCooldown = ((4.0 - (g.stage - 1) * 0.15) + Math.random() * 0.9) * rankScale;
       } else {
-        g.diveCooldown = (Math.max(0.75, 1.8 - (g.stage - 10) * 0.1) + Math.random() * 0.5) * rankScale;
+        g.diveCooldown = (Math.max(0.95, 2.1 - (g.stage - 10) * 0.08) + Math.random() * 0.55) * rankScale;
       }
     }
 
