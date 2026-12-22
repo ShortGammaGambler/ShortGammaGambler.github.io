@@ -73,6 +73,9 @@
       '.qeg-btn:hover{background:rgba(57,199,232,0.18);border-color:#39C7E8;}',
       '.qeg-btn[aria-pressed="true"]{color:#8A99AB;border-color:rgba(138,153,171,0.3);}',
       '.qeg-stage-wrap{position:relative;display:flex;align-items:center;justify-content:center;border-radius:10px;overflow:hidden;border:1px solid rgba(57,199,232,0.25);background:#050B11;}',
+      '.qeg-share-x{position:absolute;left:50%;bottom:17%;transform:translateX(-50%);z-index:5;display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:999px;border:1px solid rgba(57,199,232,0.55);background:rgba(7,18,30,0.92);color:#F1F6FC;font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:800;letter-spacing:0.04em;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,0.55);transition:background .15s,border-color .15s,transform .15s;}',
+      '.qeg-share-x:hover{background:rgba(57,199,232,0.22);border-color:#39C7E8;transform:translateX(-50%) translateY(-1px);}',
+      '.qeg-share-x[hidden]{display:none;}',
       '.qeg-canvas{display:block;width:min(88vw,calc((100dvh - 150px) * 0.75),480px);height:auto;aspect-ratio:3 / 4;background:#050B11;touch-action:none;}',
       '.qeg-touch{display:none;width:100%;justify-content:space-between;align-items:center;gap:10px;padding-top:2px;}',
       '.qeg-dpad{display:flex;gap:10px;}',
@@ -890,6 +893,7 @@
       challengingBonus: 0
     };
     state.game = g;
+    if (state.hud.shareX) state.hud.shareX.hidden = true;
     startStage(g, 1, true);
   }
 
@@ -1108,6 +1112,13 @@
     if (g.lives <= 0) {
       g.gameOver = true;
       g.overTimer = 0;
+      if (state.hud.shareX) {
+        var accNum = g.shotsFired > 0 ? (g.shotsHit / g.shotsFired) * 100 : 0;
+        var rankTitle = getRankTitle(accNum, g.stage);
+        var shareMsg = 'Just scored ' + g.score.toLocaleString() + ' (Stage ' + g.stage + ' \u00B7 ' + rankTitle + ') in after-hours mode on https://www.quantumedgealpha.com \u2014 if you know, you know.';
+        state.hud.shareX.href = 'https://x.com/intent/tweet?text=' + encodeURIComponent(shareMsg);
+        state.hud.shareX.hidden = false;
+      }
       sfx.gameOver();
     } else {
       p.respawnTimer = 1.35;
@@ -2716,6 +2727,7 @@
       '  </div>',
       '  <div class="qeg-stage-wrap">',
       '    <canvas class="qeg-canvas" id="qeg-canvas"></canvas>',
+      '    <a class="qeg-share-x" id="qeg-share-x" href="https://x.com/intent/tweet" target="_blank" rel="noopener noreferrer" hidden>&#120143; Share Score on X</a>',
       '  </div>',
       '  <div class="qeg-touch">',
       '    <div class="qeg-dpad">',
@@ -2744,7 +2756,8 @@
       score: document.getElementById('qeg-score'),
       hi: document.getElementById('qeg-hi'),
       stage: document.getElementById('qeg-stage'),
-      lives: document.getElementById('qeg-lives')
+      lives: document.getElementById('qeg-lives'),
+      shareX: document.getElementById('qeg-share-x')
     };
 
     var muteBtn = document.getElementById('qeg-mute');
