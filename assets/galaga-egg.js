@@ -520,6 +520,24 @@
     return stageNum >= 3 && (stageNum - 3) % 4 === 0;
   }
 
+  // Dynamic 1981 Namco-style Difficulty Rank (0.0 .. 1.0) driven by accuracy, dual fighter & survival streak
+  function computeRank(g) {
+    if (!g) return 0;
+    var acc = g.shotsFired >= 12 ? (g.shotsHit / g.shotsFired) : 0.45;
+    var accFactor = Math.max(0, Math.min(1, (acc - 0.35) / 0.50));
+    var streakFactor = Math.min(1, (g.streakStages || 0) / 5);
+    var dualBoost = (g.player && g.player.dualPermanent) ? 0.18 : 0;
+    return Math.max(0, Math.min(1, accFactor * 0.45 + streakFactor * 0.37 + dualBoost));
+  }
+
+  function getRankTitle(accPct, stageNum) {
+    if (stageNum >= 15 && accPct >= 75) return 'GALAGA GRANDMASTER';
+    if (accPct >= 75) return 'ACE PILOT';
+    if (accPct >= 58) return 'WING COMMANDER';
+    if (accPct >= 42) return 'STAR FIGHTER';
+    return 'CADET';
+  }
+
   function createStars() {
     var stars = [];
     for (var i = 0; i < 90; i++) {
@@ -768,6 +786,13 @@
   }
 
   function startStage(g, stageNum, isInitial) {
+    if (!isInitial) {
+      g.streakStages = (g.streakStages || 0) + 1;
+      g.starWarp = 1.4;
+    } else {
+      g.streakStages = 0;
+      g.starWarp = 0;
+    }
     g.stage = stageNum;
     g.bullets = [];
     g.enemyBullets = [];
@@ -1072,6 +1097,7 @@
 
     p.alive = false;
     p.dualTimer = 0;
+    g.streakStages = 0;
     g.lives -= 1;
     g.shake = 0.38;
     spawnBurst(p.x, p.y, COLORS.cyan, 28);
@@ -1192,14 +1218,17 @@
   function update(dt) {
     var g = state.game;
     if (!g) return;
+    if (g.paused && !g.gameOver) return;
     g.time += dt;
     if (g.shake > 0) g.shake = Math.max(0, g.shake - dt);
     if (g.bannerTimer > 0) g.bannerTimer = Math.max(0, g.bannerTimer - dt);
+    if (g.starWarp > 0) g.starWarp = Math.max(0, g.starWarp - dt);
 
-    // Stars
+    // 3-layer parallax starfield with warp boost between stages
+    var starMult = g.starWarp > 0 ? (1 + g.starWarp * 2.2) : 1;
     for (var si = 0; si < g.stars.length; si++) {
       var st = g.stars[si];
-      st.y += st.speed * dt;
+      st.y += st.speed * starMult * dt;
       if (st.y > H + 4) {
         st.y = -4;
         st.x = Math.random() * W;
@@ -1495,9 +1524,10 @@
           if (g.stage <= 6) {
             shotAngle += (Math.random() - 0.5) * (7 - g.stage) * 0.045;
           }
-          var bspd = g.stage <= 10
+          var rank = computeRank(g);
+          var bspd = (g.stage <= 10
             ? 125 + (g.stage - 1) * 9
-            : Math.min(310, 215 + (g.stage - 10) * 12);
+            : Math.min(310, 215 + (g.stage - 10) * 12)) * (0.94 + rank * 0.22);
           g.enemyBullets.push({
             x: e.x,
             y: e.y + 10,
@@ -1677,14 +1707,15 @@
       }
     }
 
-    // Periodic dives
+    // Periodic dives (scaled by Dynamic Difficulty Rank)
     g.diveCooldown -= dt;
     if (g.diveCooldown <= 0 && aliveCount > 0) {
       triggerDive();
+      var rankScale = 1.08 - computeRank(g) * 0.28;
       if (g.stage <= 10) {
-        g.diveCooldown = (3.6 - (g.stage - 1) * 0.18) + Math.random() * 0.9;
+        g.diveCooldown = ((3.6 - (g.stage - 1) * 0.18) + Math.random() * 0.9) * rankScale;
       } else {
-        g.diveCooldown = Math.max(0.75, 1.8 - (g.stage - 10) * 0.1) + Math.random() * 0.5;
+        g.diveCooldown = (Math.max(0.75, 1.8 - (g.stage - 10) * 0.1) + Math.random() * 0.5) * rankScale;
       }
     }
 
@@ -2280,6 +2311,8 @@
     var y = H - 20;
     var rem = stageNum;
 
+    var fifties = Math.floor(rem / 50);
+    rem = rem % 50;
     var tens = Math.floor(rem / 10);
     rem = rem % 10;
     var fives = Math.floor(rem / 5);
@@ -2319,6 +2352,18 @@
       ctx.fillStyle = COLORS.rose;
       ctx.fillRect(x - 11, y - 6, 7, 3);
       x -= 18;
+    }
+
+    for (var fi = 0; fi < fifties; fi++) {
+      ctx.fillStyle = COLORS.white;
+      ctx.fillRect(x - 1, y - 10, 2, 18);
+      ctx.fillStyle = COLORS.rose;
+      ctx.fillRect(x - 16, y - 10, 15, 10);
+      ctx.fillStyle = COLORS.amber;
+      ctx.fillRect(x - 13, y - 8, 9, 6);
+      ctx.fillStyle = COLORS.white;
+      ctx.fillRect(x - 10, y - 6, 3, 2);
+      x -= 20;
     }
   }
 
@@ -2523,30 +2568,48 @@
       }
     }
 
-    // Game Over overlay with 1981 accuracy stats
+    // Pause overlay
+    if (g.paused && !g.gameOver) {
+      ctx.fillStyle = 'rgba(5,11,17,0.72)';
+      ctx.fillRect(0, 0, W, H);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = COLORS.cyan;
+      ctx.font = '800 26px "JetBrains Mono", monospace';
+      ctx.fillText('PAUSED', W / 2, H * 0.46);
+      ctx.fillStyle = COLORS.amber;
+      ctx.font = '700 12px "JetBrains Mono", monospace';
+      ctx.fillText('PRESS P TO RESUME', W / 2, H * 0.52);
+    }
+
+    // Game Over overlay with 1981 accuracy stats & Pilot Rank
     if (g.gameOver) {
-      var pct = g.shotsFired > 0 ? ((g.shotsHit / g.shotsFired) * 100).toFixed(1) : '0.0';
+      var accNum = g.shotsFired > 0 ? (g.shotsHit / g.shotsFired) * 100 : 0;
+      var pct = accNum.toFixed(1);
+      var rankTitle = getRankTitle(accNum, g.stage);
       ctx.fillStyle = 'rgba(5,11,17,0.84)';
       ctx.fillRect(0, 0, W, H);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = COLORS.rose;
       ctx.font = '800 30px "JetBrains Mono", monospace';
-      ctx.fillText('GAME OVER', W / 2, H * 0.30);
+      ctx.fillText('GAME OVER', W / 2, H * 0.28);
       ctx.fillStyle = COLORS.white;
       ctx.font = '700 15px "JetBrains Mono", monospace';
-      ctx.fillText('SCORE: ' + g.score + '   HI: ' + state.hiScore, W / 2, H * 0.38);
+      ctx.fillText('SCORE: ' + g.score + '   HI: ' + state.hiScore, W / 2, H * 0.36);
 
       ctx.fillStyle = COLORS.cyan;
       ctx.font = '700 13px "JetBrains Mono", monospace';
-      ctx.fillText('SHOTS FIRED: ' + g.shotsFired, W / 2, H * 0.47);
-      ctx.fillText('NUMBER OF HITS: ' + g.shotsHit, W / 2, H * 0.52);
+      ctx.fillText('SHOTS FIRED: ' + g.shotsFired, W / 2, H * 0.45);
+      ctx.fillText('NUMBER OF HITS: ' + g.shotsHit, W / 2, H * 0.50);
       ctx.fillStyle = COLORS.amber;
-      ctx.fillText('HIT-MISS RATIO: ' + pct + '%', W / 2, H * 0.57);
+      ctx.fillText('HIT-MISS RATIO: ' + pct + '%', W / 2, H * 0.55);
+      ctx.fillStyle = COLORS.violet;
+      ctx.fillText('PILOT RANK: ' + rankTitle, W / 2, H * 0.60);
 
       ctx.fillStyle = COLORS.emerald;
       ctx.font = '700 13px "JetBrains Mono", monospace';
-      ctx.fillText('PRESS ENTER OR SPACE TO PLAY AGAIN', W / 2, H * 0.67);
+      ctx.fillText('PRESS ENTER OR SPACE TO PLAY AGAIN', W / 2, H * 0.69);
     }
 
     ctx.restore();
@@ -2570,6 +2633,11 @@
     if (k === 'Escape') {
       e.preventDefault();
       close();
+      return;
+    }
+    if ((k === 'p' || k === 'P') && state.game && !state.game.gameOver) {
+      e.preventDefault();
+      state.game.paused = !state.game.paused;
       return;
     }
     if (k === 'ArrowLeft' || k === 'a' || k === 'A') {
