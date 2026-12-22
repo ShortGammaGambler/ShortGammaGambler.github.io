@@ -642,19 +642,54 @@
   var CHALLENGING_WAVES = 5;
   var CHALLENGING_TOTAL = CHALLENGING_PER_WAVE * CHALLENGING_WAVES;
 
+  var BONUS_ALIENS = {
+    scorpion:   { label: 'SCORPION',   pts: 150, squadBonus: 1000, color: COLORS.rose },
+    bosconian:  { label: 'BOSCONIAN',  pts: 160, squadBonus: 2000, color: COLORS.emerald },
+    galaxian:   { label: 'GALAXIAN',   pts: 200, squadBonus: 3000, color: COLORS.amber },
+    dragonfly:  { label: 'DRAGONFLY',  pts: 160, squadBonus: 1500, color: COLORS.cyan },
+    satellite:  { label: 'SATELLITE',  pts: 160, squadBonus: 2000, color: COLORS.violet },
+    enterprise: { label: 'ENTERPRISE', pts: 200, squadBonus: 3000, color: COLORS.white }
+  };
+
+  function pickMorphType(stageNum) {
+    if (stageNum <= 3) return 'scorpion';
+    if (stageNum <= 5) return Math.random() < 0.5 ? 'scorpion' : 'bosconian';
+    if (stageNum <= 7) return Math.random() < 0.5 ? 'bosconian' : 'galaxian';
+    var pool = ['scorpion', 'bosconian', 'galaxian', 'dragonfly', 'satellite', 'enterprise'];
+    return pool[(stageNum + Math.floor(Math.random() * pool.length)) % pool.length];
+  }
+
   function spawnChallengingWave(g, waveIdx) {
     var enemies = [];
     g.challengingWaveHits = 0;
+    var chalCycle = Math.floor((g.stage - 3) / 4) % 4;
     for (var i = 0; i < CHALLENGING_PER_WAVE; i++) {
       var type;
-      if (waveIdx === 0) {
-        type = 'bee';
-      } else if (waveIdx === 1 || waveIdx === 3) {
-        type = 'butterfly';
-      } else if (waveIdx === 2) {
-        type = (i % 3 === 0) ? 'boss' : 'butterfly';
+      if (chalCycle === 0) {
+        // Challenging Stage 1 (Stage 3): Bees, Butterflies, Bosses & Scorpions
+        if (waveIdx === 0) type = 'bee';
+        else if (waveIdx === 1) type = 'butterfly';
+        else if (waveIdx === 2) type = (i % 3 === 0) ? 'boss' : 'scorpion';
+        else if (waveIdx === 3) type = 'scorpion';
+        else type = (i % 3 === 0) ? 'boss' : 'butterfly';
+      } else if (chalCycle === 1) {
+        // Challenging Stage 2 (Stage 7): Dragonflies, Bosconians & Bosses
+        if (waveIdx === 0) type = 'dragonfly';
+        else if (waveIdx === 1) type = 'bosconian';
+        else if (waveIdx === 2) type = (i % 3 === 0) ? 'boss' : 'dragonfly';
+        else if (waveIdx === 3) type = 'bosconian';
+        else type = (i % 3 === 0) ? 'boss' : 'dragonfly';
+      } else if (chalCycle === 2) {
+        // Challenging Stage 3 (Stage 11): Galaxian Flagships, Satellites & Enterprises
+        if (waveIdx === 0) type = 'galaxian';
+        else if (waveIdx === 1) type = 'satellite';
+        else if (waveIdx === 2) type = (i % 3 === 0) ? 'boss' : 'galaxian';
+        else if (waveIdx === 3) type = 'enterprise';
+        else type = (i % 2 === 0) ? 'enterprise' : 'satellite';
       } else {
-        type = (i % 3 === 0) ? 'boss' : 'bee';
+        // Challenging Stage 4+ (Stage 15+): All-star rotation of all bonus aliens
+        var mix = ['scorpion', 'dragonfly', 'bosconian', 'satellite', 'galaxian', 'enterprise'];
+        type = (i % 4 === 0) ? 'boss' : mix[(waveIdx + i) % mix.length];
       }
       enemies.push({
         id: g.nextEnemyId++,
@@ -757,6 +792,9 @@
     } else {
       g.isChallenging = false;
       g.enemies = buildFormation(g, stageNum);
+      g.morphsLeft = stageNum >= 2 ? (stageNum >= 4 ? 2 : 1) : 0;
+      g.nextSquadId = 1;
+      g.squads = {};
       g.diveCooldown = 2.6;
       g.tractorCooldown = stageNum === 1 ? 6.5 : 10 + Math.random() * 5;
       g.bannerText = 'STAGE ' + stageNum;
@@ -1072,7 +1110,11 @@
     }
 
     var isDivingKill = e.state === 'diving' || e.state === 'tractor_approach' || e.state === 'tractor_beam' || e.state === 'tractor_pull';
-    if (e.type === 'boss') {
+    var bonusMeta = BONUS_ALIENS[e.type];
+    if (bonusMeta) {
+      pts = bonusMeta.pts;
+      popColor = bonusMeta.color;
+    } else if (e.type === 'boss') {
       if (isDivingKill) {
         if (e.escortCount >= 2) {
           pts = 1600;
@@ -1094,10 +1136,22 @@
     }
 
     addScore(pts);
-    var burstCol = e.type === 'boss' ? COLORS.emerald : (e.type === 'butterfly' ? COLORS.cyan : COLORS.orange);
+    var burstCol = bonusMeta ? bonusMeta.color : (e.type === 'boss' ? COLORS.emerald : (e.type === 'butterfly' ? COLORS.cyan : COLORS.orange));
     spawnBurst(e.x, e.y, burstCol, e.type === 'boss' ? 22 : 14);
-    if (pts >= 160 || e.type === 'boss') {
+    if (pts >= 160 || e.type === 'boss' || bonusMeta) {
       spawnPopup(e.x, e.y, '+' + pts, popColor);
+    }
+
+    // Authentic 1981 Morphing Squadron clear bonus (all 3 transformed aliens destroyed)
+    if (e.squadId && g.squads && g.squads[e.squadId]) {
+      var sq = g.squads[e.squadId];
+      sq.kills += 1;
+      if (sq.kills >= sq.total) {
+        addScore(sq.bonus);
+        spawnPopup(e.x, e.y - 18, sq.label + ' +' + sq.bonus + '!', sq.color);
+        sfx.bonusChime();
+        delete g.squads[e.squadId];
+      }
     }
 
     // Handle captured fighter rescue / rogue behavior when a Boss is destroyed
@@ -1452,12 +1506,68 @@
           });
         }
 
+        // Authentic 1981 Galaga transforming/splitting squadron (Bee or Butterfly morphs into 3 bonus aliens mid-dive)
+        if (!e.morphed && !e.escortOf && (e.type === 'bee' || e.type === 'butterfly') && g.morphsLeft > 0 && e.diveT >= 0.16 && e.diveT <= 0.24) {
+          g.morphsLeft -= 1;
+          var mType = pickMorphType(g.stage);
+          var mInfo = BONUS_ALIENS[mType];
+          var sqId = g.nextSquadId++;
+          g.squads[sqId] = { total: 3, kills: 0, bonus: mInfo.squadBonus, label: mInfo.label, color: mInfo.color };
+          e.type = mType;
+          e.basePts = mInfo.pts;
+          e.morphed = true;
+          e.squadId = sqId;
+          spawnBurst(e.x, e.y, mInfo.color, 12);
+          spawnPopup(e.x, e.y - 16, mInfo.label + '!', mInfo.color);
+          sfx.bonusChime();
+          var offsets = [-32, 32];
+          for (var mi = 0; mi < offsets.length; mi++) {
+            g.enemies.push({
+              id: g.nextEnemyId++,
+              row: e.row,
+              col: e.col + mi + 1,
+              type: mType,
+              hp: 1,
+              maxHp: 1,
+              basePts: mInfo.pts,
+              hx: e.hx,
+              hy: e.hy,
+              x: Math.max(18, Math.min(W - 18, e.x + offsets[mi])),
+              y: e.y - 10,
+              entering: false,
+              state: 'diving',
+              diveT: e.diveT,
+              diveDur: e.diveDur,
+              diveStartX: e.diveStartX + offsets[mi],
+              diveStartY: e.diveStartY - 10,
+              diveSide: e.diveSide,
+              diveAmp: e.diveAmp + (mi === 0 ? -10 : 10),
+              shotsLeft: g.stage <= 3 ? 0 : 1,
+              angle: e.angle,
+              alive: true,
+              morphed: true,
+              isClone: true,
+              squadId: sqId,
+              hasCaptured: false,
+              escortIds: [],
+              escortCount: 0,
+              escortOf: 0,
+              escortOffsetX: 0,
+              escortOffsetY: 0
+            });
+          }
+        }
+
         if (e.y > H + 30) {
-          e.state = 'returning';
-          e.escortOf = 0;
-          e.y = -28;
-          e.x = slotX;
-          e.angle = Math.PI;
+          if (e.isClone) {
+            e.alive = false;
+          } else {
+            e.state = 'returning';
+            e.escortOf = 0;
+            e.y = -28;
+            e.x = slotX;
+            e.angle = Math.PI;
+          }
         }
       } else if (e.state === 'returning') {
         var retDx = slotX - e.x;
@@ -1648,6 +1758,42 @@
       B: '#2563EB',
       R: '#EF4444',
       W: '#F8FAFC'
+    },
+    scorpion: {
+      R: '#EF4444',
+      Y: '#FACC15',
+      W: '#F8FAFC',
+      C: '#38BDF8'
+    },
+    bosconian: {
+      G: '#22C55E',
+      R: '#EF4444',
+      W: '#F8FAFC',
+      Y: '#FACC15'
+    },
+    galaxian: {
+      Y: '#FACC15',
+      R: '#EF4444',
+      B: '#3B82F6',
+      W: '#F8FAFC'
+    },
+    dragonfly: {
+      C: '#38BDF8',
+      Y: '#FACC15',
+      R: '#EF4444',
+      W: '#F8FAFC'
+    },
+    satellite: {
+      W: '#E2E8F0',
+      C: '#38BDF8',
+      A: '#F59E0B',
+      R: '#EF4444'
+    },
+    enterprise: {
+      W: '#F8FAFC',
+      C: '#38BDF8',
+      B: '#3B82F6',
+      R: '#EF4444'
     }
   };
 
@@ -1777,6 +1923,222 @@
       '.......R........',
       '................',
       '................'
+    ],
+    scorpion0: [
+      '..RR........RR..',
+      '.RRR........RRR.',
+      '.RR..YYYYYY..RR.',
+      '..R.YYRRRRYY.R..',
+      '..RR.RRWWRR.RR..',
+      '...RRRRRRRRRR...',
+      '....RRYYYYRR....',
+      '...RRRYYYYRRR...',
+      '..RR..RRRR..RR..',
+      '..R...RYYR...R..',
+      '......RRRR......',
+      '.......YY.......',
+      '......YYYY......',
+      '.....YY..CC.....',
+      '......CC........',
+      '................'
+    ],
+    scorpion1: [
+      '...RR......RR...',
+      '..RRR......RRR..',
+      '..RR.YYYYYY.RR..',
+      '...RYYRRRRYYR...',
+      '...R.RRWWRR.R...',
+      '..RRRRRRRRRRRR..',
+      '...RRRYYYYRRR...',
+      '....RRYYYYRR....',
+      '...RR.RRRR.RR...',
+      '......RYYR......',
+      '......RRRR......',
+      '.......YY.......',
+      '......YYYY......',
+      '.....CC..YY.....',
+      '........CC......',
+      '................'
+    ],
+    bosconian0: [
+      '.......GG.......',
+      '......GGGG......',
+      '.....GWWWWG.....',
+      '....GGWWWWGG....',
+      '...GGRRRRRRGG...',
+      '..GGRRYYYYRRGG..',
+      '.GGGRRYWWYRRGGG.',
+      'GGG.RRYYYYRR.GGG',
+      'GG..GGRRRRGG..GG',
+      '.G...GGGGGG...G.',
+      '.....GG..GG.....',
+      '....GG.YY.GG....',
+      '...GG......GG...',
+      '................',
+      '................',
+      '................'
+    ],
+    bosconian1: [
+      '.......GG.......',
+      '......GGGG......',
+      '.....GWWWWG.....',
+      '....GGWWWWGG....',
+      '...GGRRRRRRGG...',
+      '..GGRRYYYYRRGG..',
+      '.GGGRRYWWYRRGGG.',
+      '..GGRRYYYYRRGG..',
+      '...GGGRRRRGGG...',
+      '....GGGGGGGG....',
+      '.....GG..GG.....',
+      '....GG.RR.GG....',
+      '....G......G....',
+      '................',
+      '................',
+      '................'
+    ],
+    galaxian0: [
+      '.......YY.......',
+      '......YYYY......',
+      '.....YYYYYY.....',
+      '....YYRRRRYY....',
+      '...YYYRRRRYYY...',
+      '..BBBBYYYYBBBB..',
+      '.BBBBBYWWYBBBBB.',
+      'BBBB..YYYY..BBBB',
+      'BBB...RRRR...BBB',
+      'BB....YYYY....BB',
+      'B.....Y..Y.....B',
+      '......R..R......',
+      '......Y..Y......',
+      '................',
+      '................',
+      '................'
+    ],
+    galaxian1: [
+      '.......YY.......',
+      '......YYYY......',
+      '.....YYYYYY.....',
+      '....YYRRRRYY....',
+      '...YYYRRRRYYY...',
+      '...BBBYYYYBBB...',
+      '..BBBBYWWYBBBB..',
+      '.BBBB.YYYY.BBBB.',
+      '.BBB..RRRR..BBB.',
+      '..BB..YYYY..BB..',
+      '......Y..Y......',
+      '.....RR..RR.....',
+      '.....Y....Y.....',
+      '................',
+      '................',
+      '................'
+    ],
+    dragonfly0: [
+      '......R..R......',
+      '.......CC.......',
+      '.CCCC.CCCC.CCCC.',
+      'CCCCCCYWWYCCCCCC',
+      '.CCCCC.CC.CCCCC.',
+      '...CC.YYYY.CC...',
+      '......CCCC......',
+      '..CCC.YYYY.CCC..',
+      '.CCCC..CC..CCCC.',
+      '.......CC.......',
+      '......YYYY......',
+      '.......CC.......',
+      '.......RR.......',
+      '.......R........',
+      '................',
+      '................'
+    ],
+    dragonfly1: [
+      '......R..R......',
+      '.......CC.......',
+      '...CC.CCCC.CC...',
+      '..CCCCYWWYCCCC..',
+      '.CCCCC.CC.CCCCC.',
+      'CCCCCCYYYYCCCCCC',
+      '..CCC.CCCC.CCC..',
+      '......YYYY......',
+      '...CC..CC..CC...',
+      '.......CC.......',
+      '......YYYY......',
+      '.......CC.......',
+      '.......RR.......',
+      '.......R........',
+      '................',
+      '................'
+    ],
+    satellite0: [
+      '.......CC.......',
+      '......CCCC......',
+      '.......WW.......',
+      '....WWWWWWWW....',
+      '...WWAAAAAAWW...',
+      '..WWAARRRRAAWW..',
+      'CCWWAARWWRAAWWCC',
+      'CCWWAARWWRAAWWCC',
+      '..WWAARRRRAAWW..',
+      '...WWAAAAAAWW...',
+      '....WWWWWWWW....',
+      '.......WW.......',
+      '......CCCC......',
+      '.......CC.......',
+      '................',
+      '................'
+    ],
+    satellite1: [
+      '..CC........CC..',
+      '...CC......CC...',
+      '....WW....WW....',
+      '....WWWWWWWW....',
+      '...WWAAAAAAWW...',
+      '..WWAARRRRAAWW..',
+      '..WWAARWWRAAWW..',
+      '..WWAARWWRAAWW..',
+      '..WWAARRRRAAWW..',
+      '...WWAAAAAAWW...',
+      '....WWWWWWWW....',
+      '....WW....WW....',
+      '...CC......CC...',
+      '..CC........CC..',
+      '................',
+      '................'
+    ],
+    enterprise0: [
+      '.....WWWWWW.....',
+      '...WWWWWWWWWW...',
+      '..WWWCCCCCCWWW..',
+      '..WWCCRRRRCCWW..',
+      '..WWWCCCCCCWWW..',
+      '...WWWWWWWWWW...',
+      '.....WWWWWW.....',
+      '.......WW.......',
+      '..BB...WW...BB..',
+      '..BBWWWWWWWWBB..',
+      '..BB..WWWW..BB..',
+      '..BB...WW...BB..',
+      '..RR...CC...RR..',
+      '..RR........RR..',
+      '................',
+      '................'
+    ],
+    enterprise1: [
+      '.....WWWWWW.....',
+      '...WWWWWWWWWW...',
+      '..WWWCCCCCCWWW..',
+      '..WWCCWWWWCCWW..',
+      '..WWWCCCCCCWWW..',
+      '...WWWWWWWWWW...',
+      '.....WWWWWW.....',
+      '.......WW.......',
+      '..BB...WW...BB..',
+      '..BBWWWWWWWWBB..',
+      '..BB..WWWW..BB..',
+      '..BB...WW...BB..',
+      '..CC...RR...CC..',
+      '..RR........RR..',
+      '................',
+      '................'
     ]
   };
 
@@ -1895,6 +2257,18 @@
       drawPixelSprite16(ctx, frame === 0 ? SPRITES_16.boss0 : SPRITES_16.boss1, pal, 2);
     } else if (e.type === 'butterfly') {
       drawPixelSprite16(ctx, frame === 0 ? SPRITES_16.butterfly0 : SPRITES_16.butterfly1, PIXEL_PALETTES.butterfly, 1.85);
+    } else if (e.type === 'scorpion') {
+      drawPixelSprite16(ctx, frame === 0 ? SPRITES_16.scorpion0 : SPRITES_16.scorpion1, PIXEL_PALETTES.scorpion, 1.85);
+    } else if (e.type === 'bosconian') {
+      drawPixelSprite16(ctx, frame === 0 ? SPRITES_16.bosconian0 : SPRITES_16.bosconian1, PIXEL_PALETTES.bosconian, 1.85);
+    } else if (e.type === 'galaxian') {
+      drawPixelSprite16(ctx, frame === 0 ? SPRITES_16.galaxian0 : SPRITES_16.galaxian1, PIXEL_PALETTES.galaxian, 1.9);
+    } else if (e.type === 'dragonfly') {
+      drawPixelSprite16(ctx, frame === 0 ? SPRITES_16.dragonfly0 : SPRITES_16.dragonfly1, PIXEL_PALETTES.dragonfly, 1.85);
+    } else if (e.type === 'satellite') {
+      drawPixelSprite16(ctx, frame === 0 ? SPRITES_16.satellite0 : SPRITES_16.satellite1, PIXEL_PALETTES.satellite, 1.85);
+    } else if (e.type === 'enterprise') {
+      drawPixelSprite16(ctx, frame === 0 ? SPRITES_16.enterprise0 : SPRITES_16.enterprise1, PIXEL_PALETTES.enterprise, 1.9);
     } else {
       drawPixelSprite16(ctx, frame === 0 ? SPRITES_16.bee0 : SPRITES_16.bee1, PIXEL_PALETTES.bee, 1.75);
     }
@@ -2125,8 +2499,8 @@
       ctx.fillText('CHALLENGING STAGE', W / 2, H * 0.39);
       ctx.fillStyle = COLORS.white;
       ctx.font = '700 15px "JetBrains Mono", monospace';
-      ctx.fillText('NUMBER OF HITS    ' + g.challengingHits + ' / 40', W / 2, H * 0.45);
-      var isPerfect = g.challengingHits === 40;
+      ctx.fillText('NUMBER OF HITS    ' + g.challengingHits + ' / ' + g.challengingTotal, W / 2, H * 0.45);
+      var isPerfect = g.challengingHits >= g.challengingTotal;
       ctx.fillStyle = isPerfect ? COLORS.emerald : COLORS.amber;
       ctx.font = '800 17px "JetBrains Mono", monospace';
       ctx.fillText((isPerfect ? 'PERFECT! BONUS  ' : 'BONUS  ') + g.challengingBonus, W / 2, H * 0.515);
