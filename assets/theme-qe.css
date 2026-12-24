@@ -1,125 +1,130 @@
 
 /* ============================================================
-   QuantumEdge Alpha — brand theme layer (v1)
-   Palette derived from the approved brand mockups.
+   QuantumEdge Alpha — Vibrant Neon & Green Adobe Master Palette
+   From AdobeColor_My_Color_Theme.ase + 5 Adobe sheets + Voice Picks.
    Loaded by both index.html (marketing) and app.html (SPA).
    ============================================================ */
 :root{
-  --qe-ink:#0A2540;
-  --qe-ink-deep:#061A30;
-  --qe-ink-soft:#123A5E;
+  --qe-ink:#051D26;
+  --qe-ink-deep:#031218;
+  --qe-ink-soft:#024059;
 
-  --qe-green:#1FBF75;
-  --qe-green-bright:#34D399;
-  --qe-green-deep:#12A566;
-  --qe-green-wash:#E7F8F0;
+  --qe-green:#04BF8A;
+  --qe-green-bright:#3BD962;
+  --qe-green-deep:#02735E;
+  --qe-green-wash:#E6FAF2;
+  --qe-lime:#AED911;
 
-  --qe-orange:#F5821F;
-  --qe-orange-lit:#FFB13B;
-  --qe-orange-deep:#E06A0C;
+  --qe-orange:#F2CD5C;
+  --qe-orange-lit:#F2C879;
+  --qe-orange-deep:#D9644A;
 
-  --qe-cyan:#39C7E8;
-  --qe-rose:#FF4D6D;
-  --qe-teal:#1FBF75;
-  --qe-teal-deep:#0B4F3A;
-  --qe-ice:#8AE4F2;
-  --qe-cobalt:#2962FF;
-  --qe-crimson:#F5821F;
-  --qe-violet:#8B5CF6;
+  --qe-cyan:#59D9D9;
+  --qe-rose:#F25050;
+  --qe-teal:#04BF8A;
+  --qe-teal-deep:#024059;
+  --qe-ice:#B6F6F3;
+  --qe-cobalt:#1E397B;
+  --qe-cobalt-lit:#5075BF;
+  --qe-crimson:#F25050;
+  --qe-violet:#C780F9;
+  --qe-orchid:#B87EF2;
 
   --qe-bg:#F1F6FC;
   --qe-bg-2:#E3EEF9;
   --qe-slate:#5B6B80;
-  --qe-slate-soft:#8A99AB;
-  --qe-line:rgba(10,37,64,.10);
+  --qe-slate-soft:#97A4A6;
+  --qe-line:rgba(5,29,38,.10);
   --qe-glass:rgba(255,255,255,.78);
 
-  --qe-grad-green:linear-gradient(100deg,var(--qe-green-bright) 0%,var(--qe-green) 55%,var(--qe-green-deep) 100%);
-  --qe-grad-orange:linear-gradient(100deg,var(--qe-orange-lit) 0%,var(--qe-orange) 100%);
-  --qe-shadow-sm:0 4px 14px rgba(10,37,64,.07);
-  --qe-shadow-md:0 12px 34px rgba(10,37,64,.10);
-  --qe-shadow-green:0 10px 26px rgba(31,191,117,.32);
-  --qe-shadow-orange:0 12px 28px rgba(245,130,31,.34);
+  --qe-grad-green:linear-gradient(100deg,var(--qe-cyan) 0%,var(--qe-green) 48%,var(--qe-green-bright) 100%);
+  --qe-grad-orange:linear-gradient(100deg,var(--qe-orange) 0%,var(--qe-orange-deep) 55%,var(--qe-rose) 100%);
+  --qe-shadow-sm:0 4px 14px rgba(5,29,38,.07);
+  --qe-shadow-md:0 12px 34px rgba(5,29,38,.10);
+  --qe-shadow-green:0 10px 26px rgba(59,217,98,.38);
+  --qe-shadow-orange:0 12px 28px rgba(242,80,80,.36);
 
   --qe-font:'Plus Jakarta Sans',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;
   --qe-mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
 }
 
 html.dark{
-  --qe-ink:#F1F5F9;
+  --qe-ink:#CCD9D9;
   --qe-ink-deep:#FFFFFF;
-  --qe-ink-soft:#CBD5E1;
-  --qe-bg:#050B11;
-  --qe-bg-2:#0A192F;
-  --qe-slate:#94A3B8;
-  --qe-slate-soft:#7C8FA6;
-  --qe-line:rgba(138,228,242,.13);
-  --qe-glass:rgba(7,24,36,.84);
-  --qe-shadow-sm:0 4px 14px rgba(0,0,0,.32);
-  --qe-shadow-md:0 12px 34px rgba(0,0,0,.44);
+  --qe-ink-soft:#B6F6F3;
+  --qe-bg:#051D26;
+  --qe-bg-2:#024059;
+  --qe-slate:#97A4A6;
+  --qe-slate-soft:#97A4A6;
+  --qe-line:rgba(89,217,217,.22);
+  --qe-glass:rgba(2,64,89,.80);
+  --qe-shadow-sm:0 4px 14px rgba(0,0,0,.34);
+  --qe-shadow-md:0 12px 34px rgba(0,0,0,.46);
 }
 
-html.dark ::selection{background:rgba(19,168,158,.32);color:#FFFFFF;}
+html.dark ::selection{background:rgba(59,217,98,.32);color:#FFFFFF;}
 
-::selection{background:rgba(31,191,117,.24);color:var(--qe-ink);}
+::selection{background:rgba(59,217,98,.26);color:var(--qe-ink);}
 
-/* slim, brand-consistent scrollbar for the SPA chrome */
-*{scrollbar-color:rgba(31,191,117,.55) transparent;scrollbar-width:thin;}
-html.dark *{scrollbar-color:rgba(19,168,158,.55) transparent;}
+/* slim, vibrant brand-consistent scrollbar for the SPA chrome */
+*{scrollbar-color:rgba(59,217,98,.55) transparent;scrollbar-width:thin;}
+html.dark *{scrollbar-color:rgba(89,217,217,.55) transparent;}
 ::-webkit-scrollbar{width:10px;height:10px;}
 ::-webkit-scrollbar-track{background:transparent;}
-::-webkit-scrollbar-thumb{background:rgba(31,191,117,.42);border-radius:99px;border:2px solid transparent;background-clip:content-box;}
-::-webkit-scrollbar-thumb:hover{background:rgba(31,191,117,.68);background-clip:content-box;}
-html.dark ::-webkit-scrollbar-thumb{background:rgba(19,168,158,.55);}
-html.dark ::-webkit-scrollbar-thumb:hover{background:rgba(19,168,158,.82);}
+::-webkit-scrollbar-thumb{background:rgba(4,191,138,.48);border-radius:99px;border:2px solid transparent;background-clip:content-box;}
+::-webkit-scrollbar-thumb:hover{background:rgba(59,217,98,.78);background-clip:content-box;}
+html.dark ::-webkit-scrollbar-thumb{background:rgba(89,217,217,.52);}
+html.dark ::-webkit-scrollbar-thumb:hover{background:rgba(59,217,98,.85);}
 
 /* opt-in marketing helpers, prefixed so they cannot collide with Tailwind utilities */
 .qe-grad-text-green{background:var(--qe-grad-green);-webkit-background-clip:text;background-clip:text;color:transparent;}
 .qe-grad-text-orange{background:var(--qe-grad-orange);-webkit-background-clip:text;background-clip:text;color:transparent;}
 .qe-glass{background:var(--qe-glass);backdrop-filter:blur(14px) saturate(150%);-webkit-backdrop-filter:blur(14px) saturate(150%);border:1px solid rgba(255,255,255,.65);box-shadow:var(--qe-shadow-md);}
 
-/* Unified QuantumEdge Alpha brand alignment for app.html terminal (Banner Orange + Purple + Electric Blue + Emerald — ZERO Red) */
+/* Unified QuantumEdge Alpha brand alignment for app.html terminal (Vibrant Neon & Green Adobe Master Palette) */
 html[data-theme="light"],html:not(.dark):not([data-theme="dark"]){
   --ax-bg:#F1F6FC!important;
   --ax-surface:#FFFFFF!important;
   --ax-surface-2:#EEF3F9!important;
-  --ax-text:#0A2540!important;
-  --ax-cyan:#2962FF!important;
-  --ax-cyan-dim:rgba(41,98,255,.11)!important;
-  --ax-border-strong:rgba(245,130,31,.45)!important;
-  --ax-amber:#F5821F!important;
-  --ax-amber-dim:rgba(245,130,31,.15)!important;
-  --ax-crimson:#E06A0C!important;
-  --ax-crimson-dim:rgba(245,130,31,.15)!important;
-  --ax-emerald:#12A566!important;
-  --ax-emerald-dim:rgba(31,191,117,.14)!important;
-  --ax-teal:#1FBF75!important;
-  --ax-cobalt:#2962FF!important;
-  --ax-violet:#8B5CF6!important;
+  --ax-text:#051D26!important;
+  --ax-cyan:#1E397B!important;
+  --ax-cyan-dim:rgba(80,117,191,.14)!important;
+  --ax-border-strong:rgba(4,191,138,.45)!important;
+  --ax-amber:#A69E37!important;
+  --ax-amber-dim:rgba(242,205,92,.22)!important;
+  --ax-crimson:#F25050!important;
+  --ax-crimson-dim:rgba(242,80,80,.15)!important;
+  --ax-emerald:#04BF8A!important;
+  --ax-emerald-dim:rgba(59,217,98,.16)!important;
+  --ax-teal:#04BF8A!important;
+  --ax-cobalt:#1E397B!important;
+  --ax-violet:#B87EF2!important;
 }
 html[data-theme="dark"],html.dark{
-  --ax-bg:#050B11!important;
-  --ax-bg-elev:#081826!important;
-  --ax-surface:#0A192F!important;
-  --ax-surface-2:#0E2238!important;
-  --ax-cyan:#FFB13B!important;
-  --ax-cyan-dim:rgba(245,130,31,.18)!important;
-  --ax-border:rgba(139,92,246,.22)!important;
-  --ax-border-strong:rgba(245,130,31,.55)!important;
-  --ax-amber:#F5821F!important;
-  --ax-amber-dim:rgba(245,130,31,.20)!important;
-  --ax-crimson:#F5821F!important;
-  --ax-crimson-dim:rgba(245,130,31,.20)!important;
-  --ax-emerald:#1FBF75!important;
-  --ax-emerald-dim:rgba(31,191,117,.18)!important;
-  --ax-teal:#1FBF75!important;
-  --ax-cobalt:#2962FF!important;
-  --ax-violet:#A78BFA!important;
+  --ax-bg:#051D26!important;
+  --ax-bg-elev:#032B3A!important;
+  --ax-surface:#024059!important;
+  --ax-surface-2:#2A3159!important;
+  --ax-cyan:#59D9D9!important;
+  --ax-cyan-dim:rgba(89,217,217,.18)!important;
+  --ax-border:#026873!important;
+  --ax-border-strong:rgba(59,217,98,.55)!important;
+  --ax-amber:#F2CD5C!important;
+  --ax-amber-dim:rgba(242,205,92,.20)!important;
+  --ax-crimson:#F25050!important;
+  --ax-crimson-dim:rgba(242,80,80,.20)!important;
+  --ax-emerald:#3BD962!important;
+  --ax-emerald-dim:rgba(4,191,138,.20)!important;
+  --ax-teal:#04BF8A!important;
+  --ax-cobalt:#5075BF!important;
+  --ax-violet:#C780F9!important;
 }
-html.dark body{background-color:#050B11!important;}
-#root [class*="text-amber-"],#root [class*="text-rose-"],#root [class*="text-red-"]{color:#F5821F!important;}
-#root [class*="border-amber-"],#root [class*="border-rose-"],#root [class*="border-red-"]{border-color:rgba(245,130,31,.48)!important;}
-#root [class*="bg-rose-"],#root [class*="bg-red-"]{background-color:rgba(245,130,31,.16)!important;}
-#root [class*="bg-teal-"],#root [class*="bg-[#13A89E]"]{background-color:rgba(31,191,117,.18)!important;}
-#root [class*="text-teal-"],#root [class*="text-[#13A89E]"]{color:#1FBF75!important;}
-#root [class*="border-teal-"],#root [class*="border-[#13A89E]"]{border-color:rgba(31,191,117,.45)!important;}
+html.dark body{background-color:#051D26!important;}
+#root [class*="text-amber-"]{color:#F2CD5C!important;}
+#root [class*="border-amber-"]{border-color:rgba(242,205,92,.55)!important;}
+#root [class*="text-rose-"],#root [class*="text-red-"]{color:#F25050!important;}
+#root [class*="border-rose-"],#root [class*="border-red-"]{border-color:rgba(242,80,80,.55)!important;}
+#root [class*="bg-rose-"],#root [class*="bg-red-"]{background-color:rgba(242,80,80,.18)!important;}
+#root [class*="bg-teal-"],#root [class*="bg-[#13A89E]"]{background-color:rgba(4,191,138,.20)!important;}
+#root [class*="text-teal-"],#root [class*="text-[#13A89E]"]{color:#04BF8A!important;}
+#root [class*="border-teal-"],#root [class*="border-[#13A89E]"]{border-color:rgba(59,217,98,.50)!important;}
