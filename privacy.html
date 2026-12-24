@@ -5,17 +5,17 @@
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <title>Privacy Policy — QuantumEdge Alpha</title>
 <meta name="description" content="How QuantumEdge Alpha collects, uses, and protects personal data: account details, trade journal content, telemetry, retention, your rights, and a no-tracker commitment." />
-<meta name="theme-color" content="#0A2540" />
+<meta name="theme-color" content="#051D26" />
 <link rel="canonical" href="https://www.quantumedgealpha.com/privacy.html" />
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1" />
 <link rel="icon" href="/assets/brand/mark.svg" type="image/svg+xml" />
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/favicon-32.png" />
 <link rel="apple-touch-icon" sizes="180x180" href="/assets/brand/apple-touch-icon.png" />
 <link rel="manifest" href="/manifest.json" />
-<link rel="preload" href="/assets/theme-qe.css" as="style" />
-<link rel="stylesheet" href="/assets/theme-qe.css" />
+<link rel="preload" href="/assets/theme-qe.css?v=8" as="style" />
+<link rel="stylesheet" href="/assets/theme-qe.css?v=8" />
 <script>
-  (function(){try{var t=localStorage.getItem('qe-theme');var d=t?t==='dark':window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.classList.toggle('dark',d);}catch(e){}})();
+  (function(){try{var t=localStorage.getItem('qe-theme');var d=t?t==='dark':true;document.documentElement.classList.toggle('dark',d);}catch(e){document.documentElement.classList.add('dark');}})();
 </script>
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="QuantumEdge Alpha" />
@@ -63,17 +63,24 @@ hr{border:0;border-top:1px solid var(--line);margin:34px 0}
 .theme-btn:hover{background:#fff;color:var(--ink)}
 .theme-btn svg{width:16px;height:16px}
 .theme-btn .ico-sun{display:none}
-html.dark .theme-btn .ico-sun{display:block;color:#FBBF24}
+html.dark .theme-btn .ico-sun{display:block;color:#F2CD5C}
 html.dark .theme-btn .ico-moon{display:none}
-html.dark{--ink:#F1F5F9;--ink-soft:#A7B8CC;--bg:#080E1A;--line:rgba(255,255,255,.10)}
-html.dark a{color:#34D399;border-bottom-color:rgba(52,211,153,.35)}
-html.dark .docnav{background:rgba(10,17,30,.88)}
-html.dark .theme-btn{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.12);color:#CBD5E1}
-html.dark .theme-btn:hover{background:rgba(255,255,255,.14);color:#FFF}
-html.dark .updated{color:#8FA4BD}
-html.dark .callout,html.dark .toc{background:#0E1524;box-shadow:0 12px 30px -22px rgba(0,0,0,.75)}
-html.dark .docfoot{color:#8FA4BD}
-html.dark .docfoot a{color:#CBD5E1}
+html.dark{--ink:#F1F5F9;--ink-soft:#CCD9D9;--bg:#051D26;--line:rgba(199,128,249,.32)}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,#3BD962 0%,#F2CD5C 33%,#FF8C3B 66%,#C780F9 100%);z-index:50;pointer-events:none}
+html.dark body{background-color:#051D26;background-image:radial-gradient(ellipse 56% 42% at 8% 0%,rgba(59,217,98,.20),transparent 60%),radial-gradient(ellipse 46% 36% at 44% 0%,rgba(242,205,92,.16),transparent 62%),radial-gradient(ellipse 56% 46% at 92% 6%,rgba(199,128,249,.24),transparent 62%),radial-gradient(ellipse 54% 42% at 86% 96%,rgba(255,140,59,.18),transparent 64%);background-attachment:fixed}
+html.dark a{color:#F2CD5C;border-bottom-color:rgba(242,205,92,.38)}
+html.dark a:hover{color:#3BD962;border-bottom-color:#3BD962}
+html.dark .docnav{background:rgba(12,22,46,.90);border-bottom-color:rgba(199,128,249,.35)}
+html.dark .brand .e{background:linear-gradient(95deg,#F2CD5C 0%,#FF8C3B 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+html.dark .brand .a{color:#3BD962}
+html.dark .eyebrow{color:#C780F9}
+html.dark .theme-btn{background:rgba(38,33,21,.85);border-color:rgba(242,205,92,.50);color:#F2CD5C}
+html.dark .theme-btn:hover{background:#352C18;color:#FFF}
+html.dark .updated{color:#97A4A6}
+html.dark .callout,html.dark .toc{background:#111E3D;border-color:rgba(199,128,249,.36);box-shadow:0 12px 30px -22px rgba(0,0,0,.75)}
+html.dark .callout{border-left:3px solid #FF8C3B}
+html.dark .docfoot{color:#97A4A6;border-top-color:rgba(199,128,249,.30)}
+html.dark .docfoot a{color:#CCD9D9}
 </style>
 </head>
 <body>

@@ -1,16 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="QuantumEdge Alpha">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#024059"/><stop offset="1" stop-color="#051D26"/>
+      <stop offset="0" stop-color="#024059"/><stop offset="0.52" stop-color="#261D4A"/><stop offset="1" stop-color="#051D26"/>
     </linearGradient>
     <linearGradient id="g" x1="0" y1="1" x2="1" y2="0">
       <stop offset="0" stop-color="#04BF8A"/><stop offset="0.55" stop-color="#3BD962"/><stop offset="1" stop-color="#AED911"/>
     </linearGradient>
     <linearGradient id="o" x1="0" y1="1" x2="1" y2="0">
-      <stop offset="0" stop-color="#F2CD5C"/><stop offset="1" stop-color="#F25050"/>
+      <stop offset="0" stop-color="#F2CD5C"/><stop offset="0.52" stop-color="#FF8C3B"/><stop offset="1" stop-color="#F25050"/>
     </linearGradient>
     <linearGradient id="orb2" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#59D9D9"/><stop offset="1" stop-color="#C780F9"/>
+      <stop offset="0" stop-color="#F2CD5C"/><stop offset="1" stop-color="#C780F9"/>
     </linearGradient>
   </defs>
   <rect width="64" height="64" rx="14" fill="url(#bg)"/>

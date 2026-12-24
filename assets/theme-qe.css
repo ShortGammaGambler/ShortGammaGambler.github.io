@@ -15,9 +15,11 @@
   --qe-green-wash:#E6FAF2;
   --qe-lime:#AED911;
 
-  --qe-orange:#F2CD5C;
-  --qe-orange-lit:#F2C879;
+  --qe-gold:#F2CD5C;
+  --qe-orange:#FF8C3B;
+  --qe-orange-lit:#F2CD5C;
   --qe-orange-deep:#D9644A;
+  --qe-plum:#483C73;
 
   --qe-cyan:#59D9D9;
   --qe-rose:#F25050;
@@ -37,12 +39,14 @@
   --qe-line:rgba(5,29,38,.10);
   --qe-glass:rgba(255,255,255,.78);
 
+  --qe-spectrum:linear-gradient(90deg,#3BD962 0%,#F2CD5C 33%,#FF8C3B 66%,#C780F9 100%);
   --qe-grad-green:linear-gradient(100deg,var(--qe-cyan) 0%,var(--qe-green) 48%,var(--qe-green-bright) 100%);
-  --qe-grad-orange:linear-gradient(100deg,var(--qe-orange) 0%,var(--qe-orange-deep) 55%,var(--qe-rose) 100%);
+  --qe-grad-orange:linear-gradient(100deg,#F2CD5C 0%,#FF8C3B 50%,#F25050 100%);
+  --qe-grad-purple:linear-gradient(100deg,#1E397B 0%,#483C73 48%,#C780F9 100%);
   --qe-shadow-sm:0 4px 14px rgba(5,29,38,.07);
   --qe-shadow-md:0 12px 34px rgba(5,29,38,.10);
   --qe-shadow-green:0 10px 26px rgba(59,217,98,.38);
-  --qe-shadow-orange:0 12px 28px rgba(242,80,80,.36);
+  --qe-shadow-orange:0 12px 28px rgba(255,140,59,.42);
 
   --qe-font:'Plus Jakarta Sans',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;
   --qe-mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
@@ -53,28 +57,28 @@ html.dark{
   --qe-ink-deep:#FFFFFF;
   --qe-ink-soft:#B6F6F3;
   --qe-bg:#051D26;
-  --qe-bg-2:#024059;
+  --qe-bg-2:#122040;
   --qe-slate:#97A4A6;
   --qe-slate-soft:#97A4A6;
-  --qe-line:rgba(89,217,217,.22);
-  --qe-glass:rgba(2,64,89,.80);
+  --qe-line:rgba(199,128,249,.28);
+  --qe-glass:rgba(18,28,56,.84);
   --qe-shadow-sm:0 4px 14px rgba(0,0,0,.34);
   --qe-shadow-md:0 12px 34px rgba(0,0,0,.46);
 }
 
-html.dark ::selection{background:rgba(59,217,98,.32);color:#FFFFFF;}
+html.dark ::selection{background:rgba(199,128,249,.34);color:#FFFFFF;}
 
 ::selection{background:rgba(59,217,98,.26);color:var(--qe-ink);}
 
 /* slim, vibrant brand-consistent scrollbar for the SPA chrome */
 *{scrollbar-color:rgba(59,217,98,.55) transparent;scrollbar-width:thin;}
-html.dark *{scrollbar-color:rgba(89,217,217,.55) transparent;}
+html.dark *{scrollbar-color:rgba(199,128,249,.55) transparent;}
 ::-webkit-scrollbar{width:10px;height:10px;}
 ::-webkit-scrollbar-track{background:transparent;}
 ::-webkit-scrollbar-thumb{background:rgba(4,191,138,.48);border-radius:99px;border:2px solid transparent;background-clip:content-box;}
 ::-webkit-scrollbar-thumb:hover{background:rgba(59,217,98,.78);background-clip:content-box;}
-html.dark ::-webkit-scrollbar-thumb{background:rgba(89,217,217,.52);}
-html.dark ::-webkit-scrollbar-thumb:hover{background:rgba(59,217,98,.85);}
+html.dark ::-webkit-scrollbar-thumb{background:rgba(199,128,249,.55);}
+html.dark ::-webkit-scrollbar-thumb:hover{background:#FF8C3B;}
 
 /* opt-in marketing helpers, prefixed so they cannot collide with Tailwind utilities */
 .qe-grad-text-green{background:var(--qe-grad-green);-webkit-background-clip:text;background-clip:text;color:transparent;}
@@ -102,15 +106,15 @@ html[data-theme="light"],html:not(.dark):not([data-theme="dark"]){
 }
 html[data-theme="dark"],html.dark{
   --ax-bg:#051D26!important;
-  --ax-bg-elev:#032B3A!important;
-  --ax-surface:#024059!important;
-  --ax-surface-2:#2A3159!important;
+  --ax-bg-elev:#0B1E36!important;
+  --ax-surface:#122040!important;
+  --ax-surface-2:#241D48!important;
   --ax-cyan:#59D9D9!important;
   --ax-cyan-dim:rgba(89,217,217,.18)!important;
-  --ax-border:#026873!important;
-  --ax-border-strong:rgba(59,217,98,.55)!important;
+  --ax-border:rgba(199,128,249,.34)!important;
+  --ax-border-strong:rgba(255,140,59,.58)!important;
   --ax-amber:#F2CD5C!important;
-  --ax-amber-dim:rgba(242,205,92,.20)!important;
+  --ax-amber-dim:rgba(255,140,59,.22)!important;
   --ax-crimson:#F25050!important;
   --ax-crimson-dim:rgba(242,80,80,.20)!important;
   --ax-emerald:#3BD962!important;
@@ -119,12 +123,25 @@ html[data-theme="dark"],html.dark{
   --ax-cobalt:#5075BF!important;
   --ax-violet:#C780F9!important;
 }
-html.dark body{background-color:#051D26!important;}
-#root [class*="text-amber-"]{color:#F2CD5C!important;}
-#root [class*="border-amber-"]{border-color:rgba(242,205,92,.55)!important;}
+html.dark body{
+  background-color:#051D26!important;
+  background-image:
+    radial-gradient(ellipse 56% 42% at 8% 0%,rgba(59,217,98,.20),transparent 60%),
+    radial-gradient(ellipse 46% 36% at 44% 0%,rgba(242,205,92,.16),transparent 62%),
+    radial-gradient(ellipse 56% 46% at 92% 6%,rgba(199,128,249,.24),transparent 62%),
+    radial-gradient(ellipse 54% 42% at 86% 96%,rgba(255,140,59,.18),transparent 64%)!important;
+  background-attachment:fixed!important;
+}
+#root [class*="text-amber-400"]{color:#F2CD5C!important;}
+#root [class*="text-amber-300"],#root [class*="text-amber-"],#root [class*="text-orange-"]{color:#FF8C3B!important;}
+#root [class*="border-amber-"],#root [class*="border-orange-"]{border-color:rgba(255,140,59,.58)!important;}
+#root [class*="text-violet-"],#root [class*="text-purple-"],#root [class*="text-indigo-"]{color:#C780F9!important;}
+#root [class*="border-violet-"],#root [class*="border-purple-"],#root [class*="border-indigo-"]{border-color:rgba(199,128,249,.52)!important;}
 #root [class*="text-rose-"],#root [class*="text-red-"]{color:#F25050!important;}
 #root [class*="border-rose-"],#root [class*="border-red-"]{border-color:rgba(242,80,80,.55)!important;}
+#root [class*="bg-rose-600"],#root [class*="bg-red-600"]{background:linear-gradient(105deg,#FF8C3B 0%,#D9644A 48%,#F25050 100%)!important;color:#FFFFFF!important;box-shadow:0 0 18px rgba(255,140,59,.42)!important;}
 #root [class*="bg-rose-"],#root [class*="bg-red-"]{background-color:rgba(242,80,80,.18)!important;}
+#root button[class*="bg-cyan-600"],#root button[class*="bg-cyan-500"]:not([class*="bg-cyan-500/"]){background:linear-gradient(105deg,#1E397B 0%,#483C73 46%,#C780F9 100%)!important;color:#FFFFFF!important;box-shadow:0 0 14px rgba(199,128,249,.44)!important;}
 #root [class*="bg-teal-"],#root [class*="bg-[#13A89E]"]{background-color:rgba(4,191,138,.20)!important;}
 #root [class*="text-teal-"],#root [class*="text-[#13A89E]"]{color:#04BF8A!important;}
 #root [class*="border-teal-"],#root [class*="border-[#13A89E]"]{border-color:rgba(59,217,98,.50)!important;}

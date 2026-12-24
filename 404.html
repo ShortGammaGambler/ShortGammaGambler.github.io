@@ -5,14 +5,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <title>Page not found — QuantumEdge Alpha</title>
 <meta name="robots" content="noindex,follow" />
-<meta name="theme-color" content="#0A2540" />
+<meta name="theme-color" content="#051D26" />
 <link rel="icon" href="/assets/brand/mark.svg" type="image/svg+xml" />
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/favicon-32.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/assets/theme-qe.css?v=8" />
 <script>
-  (function(){try{var t=localStorage.getItem('qe-theme');var d=t?t==='dark':window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.classList.toggle('dark',d);}catch(e){}})();
+  (function(){try{var t=localStorage.getItem('qe-theme');var d=t?t==='dark':true;document.documentElement.classList.toggle('dark',d);}catch(e){document.documentElement.classList.add('dark');}})();
 </script>
 <style>
   :root{--ink:#0A2540;--green:#1FBF75;--slate:#5B6B80;--bg:#F1F6FC;}
@@ -43,13 +44,17 @@
     font-family:'JetBrains Mono',monospace;font-size:11px}
   .links a{color:#00A87A;text-decoration:none}
   .links a:hover{text-decoration:underline}
-  html.dark{--ink:#F1F5F9;--slate:#94A3B8;--bg:#080E1A}
-  html.dark body{background:radial-gradient(46% 38% at 78% 6%,rgba(31,191,117,.14),transparent 70%),radial-gradient(40% 34% at 10% 0%,rgba(57,199,232,.12),transparent 72%),linear-gradient(180deg,#060B15 0%,var(--bg) 60%,#0D1729 100%)}
-  html.dark .card{background:rgba(14,21,36,.88);border-color:rgba(255,255,255,.10);box-shadow:0 24px 60px rgba(0,0,0,.45)}
-  html.dark .code{color:#34D399;background:rgba(31,191,117,.14);border-color:rgba(52,211,153,.28)}
-  html.dark a.ghost{color:#F1F5F9;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14);box-shadow:none}
-  html.dark .links{border-top-color:rgba(255,255,255,.10)}
-  html.dark .links a{color:#34D399}
+  body::before{content:"";position:fixed;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,#3BD962 0%,#F2CD5C 33%,#FF8C3B 66%,#C780F9 100%);z-index:50;pointer-events:none}
+  html.dark{--ink:#F1F5F9;--slate:#CCD9D9;--bg:#051D26}
+  html.dark body{background-color:#051D26;background-image:radial-gradient(ellipse 56% 42% at 8% 0%,rgba(59,217,98,.20),transparent 60%),radial-gradient(ellipse 46% 36% at 44% 0%,rgba(242,205,92,.16),transparent 62%),radial-gradient(ellipse 56% 46% at 92% 6%,rgba(199,128,249,.24),transparent 62%),radial-gradient(ellipse 54% 42% at 86% 96%,rgba(255,140,59,.18),transparent 64%);background-attachment:fixed}
+  html.dark .card{background:linear-gradient(155deg,rgba(8,34,54,.92),rgba(18,30,62,.92) 56%,rgba(38,26,74,.90));border-color:rgba(199,128,249,.38);box-shadow:0 24px 60px rgba(0,0,0,.5)}
+  html.dark .code{color:#C780F9;background:rgba(199,128,249,.16);border-color:rgba(199,128,249,.44)}
+  html.dark a.primary{color:#051D26;background:linear-gradient(100deg,#F2CD5C 0%,#FF8C3B 100%);box-shadow:0 10px 26px rgba(255,140,59,.40)}
+  html.dark a.ghost{color:#F1F5F9;background:rgba(32,26,68,.84);border-color:rgba(199,128,249,.42);box-shadow:none}
+  html.dark a.ghost:hover{background:#483C73;border-color:#F2CD5C}
+  html.dark .links{border-top-color:rgba(199,128,249,.30)}
+  html.dark .links a{color:#F2CD5C}
+  html.dark .links a:hover{color:#3BD962}
 </style>
 </head>
 <body>
