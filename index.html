@@ -1060,13 +1060,21 @@ html:not(.dark) .feat-jump{color:#00A87A;}
   border-color:#F2CD5C;color:#051D26;
   box-shadow:0 14px 36px rgba(255,140,59,.52),0 0 24px rgba(242,205,92,.38);
 }
-/* Glowing 4-Corner-Bracket HUD Window Boxes + Cursor Spotlight Hover */
+/* Glowing 4-Corner-Bracket HUD Window Boxes + Interior Color Wash + Cursor Spotlight Hover */
 .qe-hud-card{
   position:relative;overflow:hidden;
   --qe-bracket:#59D9D9;
-  --qe-glow:rgba(89,217,217,.24);
+  --qe-glow:rgba(89,217,217,.30);
+  --qe-tint:rgba(89,217,217,.12);
+  --qe-border-rest:rgba(89,217,217,.32);
   --mx:50%;--my:50%;
+  background-image:radial-gradient(120% 90% at 50% 0%,var(--qe-tint),transparent 65%)!important;
+  border-color:var(--qe-border-rest)!important;
+  box-shadow:0 14px 36px rgba(2,8,16,.44),0 0 18px color-mix(in srgb,var(--qe-bracket) 14%,transparent),inset 0 1px 0 color-mix(in srgb,var(--qe-bracket) 28%,transparent)!important;
   transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease,background .22s ease;
+}
+html:not(.dark) .qe-hud-card{
+  background-image:radial-gradient(120% 90% at 50% 0%,color-mix(in srgb,var(--qe-bracket) 10%,transparent),transparent 65%)!important;
 }
 .qe-hud-card::before{
   content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:2;
@@ -1079,26 +1087,30 @@ html:not(.dark) .feat-jump{color:#00A87A;}
     linear-gradient(to top,var(--qe-bracket) 2px,transparent 2px) 0 100%/18px 18px no-repeat,
     linear-gradient(to left,var(--qe-bracket) 2px,transparent 2px) 100% 100%/18px 18px no-repeat,
     linear-gradient(to top,var(--qe-bracket) 2px,transparent 2px) 100% 100%/18px 18px no-repeat;
-  opacity:.72;transition:opacity .22s ease,filter .22s ease;
+  opacity:.82;transition:opacity .22s ease,filter .22s ease;
 }
 .qe-hud-card::after{
   content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:0;
-  background:radial-gradient(280px circle at var(--mx) var(--my),var(--qe-glow),transparent 70%);
-  opacity:0;transition:opacity .25s ease;
+  background:radial-gradient(360px circle at var(--mx) var(--my),var(--qe-glow),color-mix(in srgb,var(--qe-bracket) 8%,transparent) 45%,transparent 72%);
+  opacity:0;transition:opacity .24s ease;
 }
 .qe-hud-card > *{position:relative;z-index:1;}
 .qe-hud-card:hover{
   transform:translateY(-4px);
   border-color:var(--qe-bracket)!important;
-  box-shadow:0 20px 48px rgba(0,0,0,.55),0 0 28px var(--qe-glow),inset 0 1px 0 var(--qe-glow)!important;
+  box-shadow:0 22px 52px rgba(0,0,0,.58),0 0 34px var(--qe-glow),inset 0 0 26px var(--qe-tint),inset 0 1px 0 var(--qe-bracket)!important;
 }
-.qe-hud-card:hover::before{opacity:1;filter:drop-shadow(0 0 6px var(--qe-bracket));}
+.qe-hud-card:hover::before{opacity:1;filter:drop-shadow(0 0 7px var(--qe-bracket));}
 .qe-hud-card:hover::after{opacity:1;}
-.qe-hud-card.hud-green{--qe-bracket:#3BD962;--qe-glow:rgba(59,217,98,.26);}
-.qe-hud-card.hud-gold{--qe-bracket:#F2CD5C;--qe-glow:rgba(242,205,92,.26);}
-.qe-hud-card.hud-orange{--qe-bracket:#FF8C3B;--qe-glow:rgba(255,140,59,.28);}
-.qe-hud-card.hud-orchid{--qe-bracket:#C780F9;--qe-glow:rgba(199,128,249,.28);}
-.qe-hud-card.hud-cyan{--qe-bracket:#59D9D9;--qe-glow:rgba(89,217,217,.28);}
+/* Preview thumbs & FAQ details keep sleek subtle lift */
+.preview-thumb.qe-hud-card:hover,#faq details.qe-hud-card:hover{transform:translateY(-2px);}
+.preview-thumb.qe-hud-card::before{background-size:12px 12px;}
+.preview-stage.qe-hud-card:hover{transform:none;}
+.qe-hud-card.hud-green{--qe-bracket:#3BD962;--qe-glow:rgba(59,217,98,.30);--qe-tint:rgba(59,217,98,.13);--qe-border-rest:rgba(59,217,98,.36);}
+.qe-hud-card.hud-gold{--qe-bracket:#F2CD5C;--qe-glow:rgba(242,205,92,.30);--qe-tint:rgba(242,205,92,.13);--qe-border-rest:rgba(242,205,92,.36);}
+.qe-hud-card.hud-orange{--qe-bracket:#FF8C3B;--qe-glow:rgba(255,140,59,.32);--qe-tint:rgba(255,140,59,.14);--qe-border-rest:rgba(255,140,59,.40);}
+.qe-hud-card.hud-orchid{--qe-bracket:#C780F9;--qe-glow:rgba(199,128,249,.32);--qe-tint:rgba(199,128,249,.14);--qe-border-rest:rgba(199,128,249,.38);}
+.qe-hud-card.hud-cyan{--qe-bracket:#59D9D9;--qe-glow:rgba(89,217,217,.30);--qe-tint:rgba(89,217,217,.13);--qe-border-rest:rgba(89,217,217,.36);}
 </style>
 </head>
 <body>
@@ -1394,7 +1406,7 @@ html:not(.dark) .feat-jump{color:#00A87A;}
         <button type="button" class="preview-tab" role="tab" aria-selected="false" data-idx="14"><i></i>Drive Vault</button>
       </div>
 
-      <div class="preview-stage">
+      <div class="preview-stage qe-hud-card hud-cyan">
         <div class="stage-bar">
           <div class="stage-dots" aria-hidden="true"><span class="d-red"></span><span class="d-amber"></span><span class="d-green"></span></div>
           <div class="stage-route" id="qe-stage-route">QuantumEdge Alpha Desktop &middot; 01 / 15 &middot; Chart Terminal</div>
@@ -1423,63 +1435,63 @@ html:not(.dark) .feat-jump{color:#00A87A;}
       </div>
 
       <div class="preview-thumbs" aria-label="All 15 terminal module previews">
-        <button type="button" class="preview-thumb is-active" data-idx="0">
+        <button type="button" class="preview-thumb is-active qe-hud-card hud-green" data-idx="0">
           <img src="/assets/previews/terminal-terminal.webp?v=3" alt="Chart Terminal preview" loading="lazy" decoding="async" />
           <div class="thumb-head"><span class="thumb-title">01 &middot; Chart Terminal</span><span class="thumb-tier t-free">Free</span></div>
         </button>
-        <button type="button" class="preview-thumb" data-idx="1">
+        <button type="button" class="preview-thumb qe-hud-card hud-cyan" data-idx="1">
           <img src="/assets/previews/terminal-surface.webp?v=4" alt="3D Vol Surface preview" loading="lazy" decoding="async" />
           <div class="thumb-head"><span class="thumb-title">02 &middot; 3D Vol Surface</span><span class="thumb-tier t-pro">Pro</span></div>
         </button>
-        <button type="button" class="preview-thumb" data-idx="2">
+        <button type="button" class="preview-thumb qe-hud-card hud-orchid" data-idx="2">
           <img src="/assets/previews/terminal-fusion.webp?v=3" alt="0DTE AAD-GEX Fusion preview" loading="lazy" decoding="async" />
           <div class="thumb-head"><span class="thumb-title">03 &middot; 0DTE AAD-GEX</span><span class="thumb-tier t-pro">Pro</span></div>
         </button>
-        <button type="button" class="preview-thumb" data-idx="3">
+        <button type="button" class="preview-thumb qe-hud-card hud-orange" data-idx="3">
           <img src="/assets/previews/terminal-stress.webp?v=3" alt="Stress & Risk Matrix preview" loading="lazy" decoding="async" />
           <div class="thumb-head"><span class="thumb-title">04 &middot; Stress &amp; Risk</span><span class="thumb-tier t-pro">Pro</span></div>
         </button>
-        <button type="button" class="preview-thumb" data-idx="4">
+        <button type="button" class="preview-thumb qe-hud-card hud-gold" data-idx="4">
           <img src="/assets/previews/terminal-portfolio.webp?v=3" alt="Portfolio & Trial Scorecard preview" loading="lazy" decoding="async" />
           <div class="thumb-head"><span class="thumb-title">05 &middot; Journal &amp; Trial</span><span class="thumb-tier t-pro">Pro</span></div>
         </button>
-        <button type="button" class="preview-thumb" data-idx="5">
+        <button type="button" class="preview-thumb qe-hud-card hud-green" data-idx="5">
           <img src="/assets/previews/terminal-scanner.webp?v=3" alt="Alpha Matrix Scanner preview" loading="lazy" decoding="async" />
           <div class="thumb-head"><span class="thumb-title">06 &middot; Alpha Scanner</span><span class="thumb-tier t-core">Core</span></div>
         </button>
-        <button type="button" class="preview-thumb" data-idx="6">
+        <button type="button" class="preview-thumb qe-hud-card hud-green" data-idx="6">
           <img src="/assets/previews/terminal-backtest.webp?v=3" alt="Quant Strategy Lab Backtester preview" loading="lazy" decoding="async" />
           <div class="thumb-head"><span class="thumb-title">07 &middot; Strategy Lab</span><span class="thumb-tier t-pro">Pro</span></div>
         </button>
-        <button type="button" class="preview-thumb" data-idx="7">
+        <button type="button" class="preview-thumb qe-hud-card hud-orchid" data-idx="7">
           <img src="/assets/previews/terminal-options.webp?v=3" alt="Options Payoff Lab preview" loading="lazy" decoding="async" />
           <div class="thumb-head"><span class="thumb-title">08 &middot; Payoff Lab</span><span class="thumb-tier t-free">Free</span></div>
         </button>
-        <button type="button" class="preview-thumb" data-idx="8">
+        <button type="button" class="preview-thumb qe-hud-card hud-orange" data-idx="8">
           <img src="/assets/previews/terminal-macro.webp?v=3" alt="Macro News Intelligence preview" loading="lazy" decoding="async" />
           <div class="thumb-head"><span class="thumb-title">09 &middot; Macro Intel</span><span class="thumb-tier t-core">Core</span></div>
         </button>
-        <button type="button" class="preview-thumb" data-idx="9">
+        <button type="button" class="preview-thumb qe-hud-card hud-orchid" data-idx="9">
           <img src="/assets/previews/terminal-correlation.webp?v=3" alt="Cross Correlation Matrix preview" loading="lazy" decoding="async" />
           <div class="thumb-head"><span class="thumb-title">10 &middot; Correlation</span><span class="thumb-tier t-core">Core</span></div>
         </button>
-        <button type="button" class="preview-thumb" data-idx="10">
+        <button type="button" class="preview-thumb qe-hud-card hud-gold" data-idx="10">
           <img src="/assets/previews/terminal-volatility.webp?v=3" alt="Volatility Analysis preview" loading="lazy" decoding="async" />
           <div class="thumb-head"><span class="thumb-title">11 &middot; Vol Analysis</span><span class="thumb-tier t-free">Free</span></div>
         </button>
-        <button type="button" class="preview-thumb" data-idx="11">
+        <button type="button" class="preview-thumb qe-hud-card hud-orange" data-idx="11">
           <img src="/assets/previews/terminal-regimes.webp?v=3" alt="Market Regime Monitor preview" loading="lazy" decoding="async" />
           <div class="thumb-head"><span class="thumb-title">12 &middot; Market Regime</span><span class="thumb-tier t-core">Core</span></div>
         </button>
-        <button type="button" class="preview-thumb" data-idx="12">
+        <button type="button" class="preview-thumb qe-hud-card hud-cyan" data-idx="12">
           <img src="/assets/previews/terminal-liquidity.webp?v=3" alt="Liquidity Heatmap preview" loading="lazy" decoding="async" />
           <div class="thumb-head"><span class="thumb-title">13 &middot; Liquidity Map</span><span class="thumb-tier t-pro">Pro</span></div>
         </button>
-        <button type="button" class="preview-thumb" data-idx="13">
+        <button type="button" class="preview-thumb qe-hud-card hud-orchid" data-idx="13">
           <img src="/assets/previews/terminal-sentiment.webp?v=3" alt="Sentiment Radar preview" loading="lazy" decoding="async" />
           <div class="thumb-head"><span class="thumb-title">14 &middot; Sentiment Radar</span><span class="thumb-tier t-core">Core</span></div>
         </button>
-        <button type="button" class="preview-thumb" data-idx="14">
+        <button type="button" class="preview-thumb qe-hud-card hud-gold" data-idx="14">
           <img src="/assets/previews/terminal-drive.webp?v=4" alt="Google Drive Vault preview" loading="lazy" decoding="async" />
           <div class="thumb-head"><span class="thumb-title">15 &middot; Drive Vault</span><span class="thumb-tier t-pro">Pro</span></div>
         </button>
@@ -1678,7 +1690,7 @@ html:not(.dark) .feat-jump{color:#00A87A;}
     </section>
 
     <section class="band" id="capabilities">
-      <div class="band-in">
+      <div class="band-in qe-hud-card hud-green">
         <div>
           <h2>Research notebooks meet a <em>live exposure engine</em>.</h2>
           <p>One workspace for chain-level Greek surfaces, zero-day volatility scans and post-trade review — built for traders who want to see the mechanics, not a black box.</p>
@@ -1861,14 +1873,14 @@ html:not(.dark) .feat-jump{color:#00A87A;}
         <h2 class="section-title">Questions traders actually ask</h2>
         <p class="faq-lede">Straight answers about what this software is, what it is not, and where the numbers come from.</p>
         <div class="faq-list">
-          <details><summary>Is QuantumEdge Alpha investment advice?</summary><p>No. It is analytics software. Every surface, score, and sizing figure is informational and educational. We are not a broker-dealer, investment adviser, or futures commission merchant, we do not know your financial situation, and using the platform creates no advisory or fiduciary relationship. See the <a href="/risk-disclosure.html">Risk Disclosure</a>.</p></details>
-          <details><summary>Does the platform place trades or hold my money?</summary><p>No. QuantumEdge Alpha never executes, routes, clears, or settles orders, and never holds customer funds or securities. You keep your own brokerage account and place every order yourself.</p></details>
-          <details><summary>What do GEX, Vanna, and Charm actually measure?</summary><p>They are model estimates of dealer Greek exposure built from third-party options chains and assumptions about dealer positioning — most commonly that dealers are short gamma in aggregate. They describe a model of positioning, not a level the market is obliged to respect, and they can be wrong at exactly the moments that matter, such as large expiries.</p></details>
-          <details><summary>Why are the numbers I see different from my broker's?</summary><p>Market data may be delayed, sampled, or revised, and exposure estimates depend on assumptions about open interest and dealer hedging. Treat platform figures as a second opinion and verify against your broker before you act.</p></details>
-          <details><summary>Are the trades and P&amp;L on this site real?</summary><p>No. This is a demonstration build: accounts, positions, trades, scanner candidates, and performance figures are synthetic and generated for illustration. Hypothetical results do not reflect real liquidity, fills, or costs and are not indicative of future results.</p></details>
-          <details><summary>How is position size calculated?</summary><p>The sizing module illustrates Kelly-criterion and fractional-Kelly methods. Its output depends entirely on the win-rate and payoff inputs supplied, so it is shown to explain a method — not to recommend risking a specific percentage of your capital.</p></details>
-          <details><summary>Can I cancel at any time?</summary><p>Yes. Plans renew automatically until cancelled, and you can cancel from your account settings at any time. Access continues to the end of the paid term; see the <a href="/terms.html">Terms of Use</a> for billing detail.</p></details>
-          <details><summary>What do 0DTE traders do after the 4:00 PM bell?</summary><p>Review your Greek surfaces and CVaR scenarios — or tap the QuantumEdge Alpha logo five times (desktop or mobile) for a hidden after-hours arcade stress test.</p></details>
+          <details class="qe-hud-card hud-cyan"><summary>Is QuantumEdge Alpha investment advice?</summary><p>No. It is analytics software. Every surface, score, and sizing figure is informational and educational. We are not a broker-dealer, investment adviser, or futures commission merchant, we do not know your financial situation, and using the platform creates no advisory or fiduciary relationship. See the <a href="/risk-disclosure.html">Risk Disclosure</a>.</p></details>
+          <details class="qe-hud-card hud-green"><summary>Does the platform place trades or hold my money?</summary><p>No. QuantumEdge Alpha never executes, routes, clears, or settles orders, and never holds customer funds or securities. You keep your own brokerage account and place every order yourself.</p></details>
+          <details class="qe-hud-card hud-orchid"><summary>What do GEX, Vanna, and Charm actually measure?</summary><p>They are model estimates of dealer Greek exposure built from third-party options chains and assumptions about dealer positioning — most commonly that dealers are short gamma in aggregate. They describe a model of positioning, not a level the market is obliged to respect, and they can be wrong at exactly the moments that matter, such as large expiries.</p></details>
+          <details class="qe-hud-card hud-orange"><summary>Why are the numbers I see different from my broker's?</summary><p>Market data may be delayed, sampled, or revised, and exposure estimates depend on assumptions about open interest and dealer hedging. Treat platform figures as a second opinion and verify against your broker before you act.</p></details>
+          <details class="qe-hud-card hud-gold"><summary>Are the trades and P&amp;L on this site real?</summary><p>No. This is a demonstration build: accounts, positions, trades, scanner candidates, and performance figures are synthetic and generated for illustration. Hypothetical results do not reflect real liquidity, fills, or costs and are not indicative of future results.</p></details>
+          <details class="qe-hud-card hud-cyan"><summary>How is position size calculated?</summary><p>The sizing module illustrates Kelly-criterion and fractional-Kelly methods. Its output depends entirely on the win-rate and payoff inputs supplied, so it is shown to explain a method — not to recommend risking a specific percentage of your capital.</p></details>
+          <details class="qe-hud-card hud-green"><summary>Can I cancel at any time?</summary><p>Yes. Plans renew automatically until cancelled, and you can cancel from your account settings at any time. Access continues to the end of the paid term; see the <a href="/terms.html">Terms of Use</a> for billing detail.</p></details>
+          <details class="qe-hud-card hud-orchid"><summary>What do 0DTE traders do after the 4:00 PM bell?</summary><p>Review your Greek surfaces and CVaR scenarios — or tap the QuantumEdge Alpha logo five times (desktop or mobile) for a hidden after-hours arcade stress test.</p></details>
         </div>
     </section>
 
@@ -1879,38 +1891,38 @@ html:not(.dark) .feat-jump{color:#00A87A;}
       </div>
 
       <div class="disc-grid">
-        <article class="disc-card">
+        <article class="disc-card qe-hud-card hud-orange">
           <h3>Not investment advice</h3>
           <p>QuantumEdge Alpha is software. Everything the platform renders — exposure surfaces, scanner scores, Kelly sizing suggestions, commentary — is informational and educational. It is not a recommendation, solicitation, or offer to buy or sell any security, and it is not personalised advice. We do not know your objectives, financial situation, or risk tolerance, and we owe you no advisory or fiduciary duty.</p>
         </article>
 
-        <article class="disc-card">
+        <article class="disc-card qe-hud-card hud-orchid">
           <h3>Options carry substantial risk</h3>
           <p>Options are not suitable for every investor. Losses can be rapid and, with uncovered short positions, can exceed the funds you deposited. You may face margin calls, early assignment, expiration risk, wide spreads, and gaps that fill far from your intended price. Only trade with risk capital you can afford to lose entirely.</p>
         </article>
 
-        <article class="disc-card">
+        <article class="disc-card qe-hud-card hud-cyan">
           <h3>Illustrative, synthetic data</h3>
           <p>This build is a product demonstration. Accounts, positions, trades, P&amp;L, scanner candidates, and any performance figures shown are synthetic and generated for illustration. Hypothetical results have well-known limits: they are prepared with hindsight, do not reflect actual market liquidity or your real fills, and are not a reliable indicator of future results.</p>
         </article>
 
-        <article class="disc-card">
+        <article class="disc-card qe-hud-card hud-gold">
           <h3>Models are estimates</h3>
           <p>GEX, Vanna, and Charm values are model estimates derived from third-party options data and assumptions about dealer positioning (including the common assumption that dealers are short gamma). Scanner scores are heuristics, not forecasts. Data may be delayed, incomplete, or revised. Model output can be wrong, and a wrong exposure read can lose money quickly.</p>
         </article>
 
-        <article class="disc-card">
+        <article class="disc-card qe-hud-card hud-green">
           <h3>No performance promise</h3>
           <p>We make no claim that these tools predict price, improve returns, or reduce losses. Nothing here should be read as a claim of accuracy, edge, or profit. “Quantum” refers to our brand and our modelling vocabulary — this product does not use quantum computing hardware.</p>
         </article>
 
-        <article class="disc-card">
+        <article class="disc-card qe-hud-card hud-orange">
           <h3>You are responsible</h3>
           <p>You are solely responsible for every order you place, for verifying prices and Greeks against your broker, and for your own record-keeping, tax, and regulatory obligations. Consult a licensed professional before acting. Past performance does not indicate future results.</p>
         </article>
       </div>
 
-      <div class="disc-foot">
+      <div class="disc-foot qe-hud-card hud-orchid">
         <p><strong>Not a broker-dealer.</strong> QuantumEdge Alpha does not execute, route, or hold orders, and does not hold customer funds or securities. It is not an investment adviser or futures commission merchant.</p>
         <p class="disc-links">
           <a href="/risk-disclosure.html">Full risk disclosure</a>
@@ -1922,13 +1934,13 @@ html:not(.dark) .feat-jump{color:#00A87A;}
 
     <section class="about-sec" id="about">
       <div class="about-grid">
-        <div class="about-copy">
+        <div class="about-copy qe-hud-card hud-green">
           <span class="eyebrow"><i></i>About QuantumEdge Alpha &middot; Our Mission</span>
           <h2 class="section-title">Stop being the liquidity.</h2>
           <p>Information asymmetry isn&rsquo;t a glitch in modern markets &mdash; it&rsquo;s a feature built into the market structure. Institutional desks operate with real-time visibility into dealer gamma, vanna, charm, volatility surfaces, and regime shifts, while self-directed traders are left reacting to lagging price charts and serving as exit liquidity.</p>
           <p>QuantumEdge Alpha was built to level that field &mdash; putting transparent dealer-exposure models, arbitrage-free SVI volatility manifolds, 3-state HMM regime detection, and disciplined fractional-Kelly risk sizing into one workspace. Strictly educational and informational software, zero hype, and full transparency.</p>
         </div>
-        <div class="about-contact">
+        <div class="about-contact qe-hud-card hud-orchid">
           <div>
             <h3>Contact &amp; Channels</h3>
             <p class="about-contact-sub">Questions about the platform, research notebooks, or institutional feedback? Reach out directly.</p>
