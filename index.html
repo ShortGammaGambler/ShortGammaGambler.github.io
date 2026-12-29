@@ -31,7 +31,7 @@
 <meta name="googlebot" content="index,follow" />
 <meta name="google-site-verification" content="cASoTNf-oHAD8zUNF90Y85m2pqqJsg28qjkGLOFVxj0" />
 <link rel="preload" href="/assets/brand/mark.svg" as="image" type="image/svg+xml" fetchpriority="high" />
-<link rel="preload" href="/assets/previews/app-fusion.webp?v=2" as="image" type="image/webp" />
+<link rel="preload" href="/assets/previews/terminal-terminal.webp?v=3" as="image" type="image/webp" />
 <link rel="preload" href="/assets/brand/hero-quantum-light.webp" as="image" type="image/webp" />
 <link rel="manifest" href="/manifest.json" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -957,6 +957,22 @@ html:not(.dark) .qe-dl-box h3{color:#0A2540;}
 .qe-dl-input{flex:1;min-width:210px;padding:11px 13px;border-radius:10px;border:1px solid rgba(148,163,184,.35);background:rgba(5,23,34,.9);color:#FFFFFF;font-family:'JetBrains Mono',monospace;font-size:12.5px;}
 html:not(.dark) .qe-dl-input{background:#FFFFFF;color:#0F172A;border-color:#94A3B8;}
 .qe-dl-status{grid-column:1 / -1;font-family:'JetBrains Mono',monospace;font-size:12px;margin-top:4px;min-height:18px;}
+/* Animated swirling-electron atom in navbar header & hero */
+.brand-mark.qe-atom-logo{width:46px;height:46px;border-radius:13px;overflow:visible;background:radial-gradient(circle at 50% 50%,rgba(4,191,138,.18),rgba(5,29,38,.72) 72%);box-shadow:0 0 18px rgba(59,217,98,.28),0 0 28px rgba(199,128,249,.18);flex-shrink:0;}
+.qe-atom-pulse{transform-origin:50px 50px;animation:qeAtomBreathe 3.2s ease-in-out infinite;}
+@keyframes qeAtomBreathe{0%,100%{opacity:.92;transform:scale(1);}50%{opacity:1;transform:scale(1.06);}}
+.hero-electron-overlay{position:absolute;inset:0;width:min(100%,520px);height:auto;aspect-ratio:1/1;margin:auto;pointer-events:none;z-index:2;overflow:visible;filter:drop-shadow(0 0 10px rgba(89,217,217,.35));}
+@media (prefers-reduced-motion:reduce){.qe-atom-pulse{animation:none!important;}.hero-electron-overlay animateMotion,.qe-atom-logo animateMotion{display:none;}}
+/* Enhanced 15-module preview tabs & thumbnails */
+.preview-tabs{display:flex;flex-wrap:wrap;gap:6px;padding:7px;border-radius:16px;}
+.preview-tab{font-size:11.5px;padding:7px 11px;gap:6px;}
+.preview-thumb{position:relative;}
+.preview-thumb .thumb-head{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 3px 2px;}
+.preview-thumb .thumb-title{font-family:var(--qe-mono);font-size:10.5px;font-weight:700;color:#CCD9D9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.preview-thumb .thumb-tier{font-family:var(--qe-mono);font-size:9px;font-weight:800;letter-spacing:.06em;padding:2px 5px;border-radius:5px;flex-shrink:0;text-transform:uppercase;}
+.thumb-tier.t-free{background:rgba(148,163,184,.2);color:#CBD5E1;border:1px solid rgba(148,163,184,.35);}
+.thumb-tier.t-core{background:rgba(59,217,98,.18);color:#3BD962;border:1px solid rgba(59,217,98,.45);}
+.thumb-tier.t-pro{background:rgba(255,140,59,.18);color:#F2CD5C;border:1px solid rgba(255,140,59,.45);}
 </style>
 </head>
 <body>
@@ -967,7 +983,143 @@ html:not(.dark) .qe-dl-input{background:#FFFFFF;color:#0F172A;border-color:#94A3
   <div class="wrap">
     <nav class="nav">
       <a class="brand" href="/" aria-label="QuantumEdge Alpha home" title="QuantumEdge Alpha — tap 5× for off-hours mode">
-        <img class="brand-mark" src="/assets/brand/mark.svg" alt="" width="42" height="42" />
+        <svg class="brand-mark qe-atom-logo" width="46" height="46" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="QuantumEdge Alpha animated atom logo">
+          <defs>
+            <radialGradient id="hdr-ambient" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#04BF8A" stop-opacity="0.34" />
+              <stop offset="52%" stop-color="#C780F9" stop-opacity="0.22" />
+              <stop offset="100%" stop-color="#051D26" stop-opacity="0" />
+            </radialGradient>
+            <radialGradient id="hdr-core-bg" cx="42%" cy="38%" r="62%">
+              <stop offset="0%" stop-color="#024059" />
+              <stop offset="60%" stop-color="#2A3159" />
+              <stop offset="100%" stop-color="#051D26" />
+            </radialGradient>
+            <linearGradient id="hdr-q-outer" x1="8%" y1="12%" x2="92%" y2="88%">
+              <stop offset="0%" stop-color="#C780F9" />
+              <stop offset="34%" stop-color="#59D9D9" />
+              <stop offset="68%" stop-color="#3BD962" />
+              <stop offset="100%" stop-color="#F2CD5C" />
+            </linearGradient>
+            <linearGradient id="hdr-q-inner" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#C780F9" stop-opacity="0.92" />
+              <stop offset="35%" stop-color="#59D9D9" stop-opacity="0.88" />
+              <stop offset="70%" stop-color="#3BD962" stop-opacity="0.90" />
+              <stop offset="100%" stop-color="#F2CD5C" stop-opacity="0.92" />
+            </linearGradient>
+            <linearGradient id="hdr-tail-top" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#04BF8A" />
+              <stop offset="52%" stop-color="#3BD962" />
+              <stop offset="100%" stop-color="#AED911" />
+            </linearGradient>
+            <linearGradient id="hdr-tail-side" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#1E397B" />
+              <stop offset="100%" stop-color="#051D26" />
+            </linearGradient>
+            <radialGradient id="hdr-nuc-glow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#B6F6F3" stop-opacity="0.64" />
+              <stop offset="45%" stop-color="#C780F9" stop-opacity="0.32" />
+              <stop offset="100%" stop-color="#04BF8A" stop-opacity="0" />
+            </radialGradient>
+            <radialGradient id="hdr-orb-cyan" cx="35%" cy="30%" r="65%">
+              <stop offset="0%" stop-color="#B6F6F3" />
+              <stop offset="40%" stop-color="#59D9D9" />
+              <stop offset="100%" stop-color="#1E397B" />
+            </radialGradient>
+            <radialGradient id="hdr-orb-em" cx="35%" cy="30%" r="65%">
+              <stop offset="0%" stop-color="#AED911" />
+              <stop offset="40%" stop-color="#3BD962" />
+              <stop offset="100%" stop-color="#04BF8A" />
+            </radialGradient>
+            <radialGradient id="hdr-orb-or" cx="35%" cy="30%" r="65%">
+              <stop offset="0%" stop-color="#F2CD5C" />
+              <stop offset="42%" stop-color="#FF8C3B" />
+              <stop offset="100%" stop-color="#F25050" />
+            </radialGradient>
+            <radialGradient id="hdr-orb-wh" cx="38%" cy="35%" r="65%">
+              <stop offset="0%" stop-color="#FFFFFF" />
+              <stop offset="55%" stop-color="#B6F6F3" />
+              <stop offset="100%" stop-color="#C780F9" />
+            </radialGradient>
+            <linearGradient id="hdr-arrow-shaft" x1="38%" y1="64%" x2="76%" y2="24%">
+              <stop offset="0%" stop-color="#3BD962" />
+              <stop offset="50%" stop-color="#59D9D9" />
+              <stop offset="100%" stop-color="#F2CD5C" />
+            </linearGradient>
+            <linearGradient id="hdr-arrow-head" x1="0%" y1="100%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#F2CD5C" />
+              <stop offset="100%" stop-color="#FF8C3B" />
+            </linearGradient>
+            <filter id="hdr-el-glow" x="-70%" y="-70%" width="240%" height="240%">
+              <feGaussianBlur stdDeviation="1.8" result="blur" />
+              <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+            </filter>
+          </defs>
+          <circle cx="50" cy="50" r="48" fill="url(#hdr-ambient)" />
+          <g fill="none" stroke-linecap="round">
+            <g transform="translate(50 50) rotate(-72)">
+              <ellipse cx="0" cy="0" rx="43" ry="17" stroke="#C780F9" stroke-opacity="0.30" stroke-width="3.0" />
+              <ellipse cx="0" cy="0" rx="43" ry="17" stroke="#C780F9" stroke-opacity="0.90" stroke-width="1.4" />
+            </g>
+            <g transform="translate(50 50) rotate(32)">
+              <ellipse cx="0" cy="0" rx="43" ry="17" stroke="#3BD962" stroke-opacity="0.30" stroke-width="3.0" />
+              <ellipse cx="0" cy="0" rx="43" ry="17" stroke="#3BD962" stroke-opacity="0.90" stroke-width="1.4" />
+            </g>
+            <g transform="translate(50 50) rotate(-32)">
+              <ellipse cx="0" cy="0" rx="43" ry="17" stroke="#59D9D9" stroke-opacity="0.28" stroke-width="3.0" />
+              <ellipse cx="0" cy="0" rx="43" ry="17" stroke="#59D9D9" stroke-opacity="0.88" stroke-width="1.4" />
+            </g>
+          </g>
+          <circle cx="50" cy="50" r="26.5" fill="url(#hdr-core-bg)" />
+          <circle cx="50" cy="50" r="25.5" stroke="url(#hdr-q-outer)" stroke-width="5.2" />
+          <circle cx="50" cy="50" r="28.1" stroke="url(#hdr-q-inner)" stroke-width="0.9" stroke-opacity="0.75" />
+          <circle cx="50" cy="50" r="22.4" stroke="url(#hdr-q-inner)" stroke-width="1.1" stroke-opacity="0.85" />
+          <g>
+            <polygon points="54,67 64,67 80,82 70,83" fill="url(#hdr-tail-side)" stroke="#1D5A7A" stroke-width="0.7" />
+            <polygon points="56,65 65,65 80,79 72,79" fill="url(#hdr-tail-top)" opacity="0.95" />
+          </g>
+          <g class="qe-atom-pulse">
+            <circle cx="50" cy="50" r="14" fill="url(#hdr-nuc-glow)" />
+            <circle cx="43.5" cy="46.5" r="3.4" fill="url(#hdr-orb-cyan)" />
+            <circle cx="55.5" cy="45.5" r="3.2" fill="url(#hdr-orb-cyan)" />
+            <circle cx="50.5" cy="42.5" r="3.5" fill="url(#hdr-orb-em)" />
+            <circle cx="43" cy="53.5" r="3.1" fill="url(#hdr-orb-or)" />
+            <circle cx="56" cy="54.5" r="3.4" fill="url(#hdr-orb-or)" />
+            <circle cx="49.5" cy="57.5" r="3.2" fill="url(#hdr-orb-em)" />
+            <circle cx="46.5" cy="50" r="3.3" fill="url(#hdr-orb-em)" />
+            <circle cx="54" cy="50.5" r="3.2" fill="url(#hdr-orb-cyan)" />
+            <circle cx="50" cy="50" r="3.7" fill="url(#hdr-orb-wh)" />
+          </g>
+          <g filter="url(#hdr-el-glow)">
+            <line x1="40.5" y1="60.5" x2="74" y2="27" stroke="url(#hdr-arrow-shaft)" stroke-width="3.3" stroke-linecap="round" />
+            <polygon points="80,21 67.5,24.5 72.5,28.5 76.5,33.5" fill="url(#hdr-arrow-head)" />
+          </g>
+          <!-- Swirling Glowing Electrons -->
+          <g transform="translate(50 50) rotate(-72)">
+            <g filter="url(#hdr-el-glow)">
+              <circle cx="0" cy="0" r="4.0" fill="#C780F9" fill-opacity="0.48" />
+              <circle cx="0" cy="0" r="2.3" fill="#E9D5FF" />
+              <circle cx="0" cy="0" r="1.05" fill="#FFFFFF" />
+              <animateMotion dur="3.8s" begin="-0.7s" repeatCount="indefinite" path="M 43 0 A 43 17 0 1 0 -43 0 A 43 17 0 1 0 43 0 Z" />
+            </g>
+          </g>
+          <g transform="translate(50 50) rotate(32)">
+            <g filter="url(#hdr-el-glow)">
+              <circle cx="0" cy="0" r="4.0" fill="#3BD962" fill-opacity="0.48" />
+              <circle cx="0" cy="0" r="2.3" fill="#AED911" />
+              <circle cx="0" cy="0" r="1.05" fill="#FFFFFF" />
+              <animateMotion dur="3.1s" begin="-1.6s" repeatCount="indefinite" path="M -43 0 A 43 17 0 1 1 43 0 A 43 17 0 1 1 -43 0 Z" />
+            </g>
+          </g>
+          <g transform="translate(50 50) rotate(-32)">
+            <g filter="url(#hdr-el-glow)">
+              <circle cx="0" cy="0" r="4.0" fill="#FF8C3B" fill-opacity="0.48" />
+              <circle cx="0" cy="0" r="2.3" fill="#F2CD5C" />
+              <circle cx="0" cy="0" r="1.05" fill="#FFFFFF" />
+              <animateMotion dur="4.4s" begin="-2.9s" repeatCount="indefinite" path="M 43 0 A 43 17 0 1 0 -43 0 A 43 17 0 1 0 43 0 Z" />
+            </g>
+          </g>
+        </svg>
         <span class="brand-word"><b>QUANTUM</b><span><span class="e">EDGE</span> <span class="a">ALPHA</span></span></span>
       </a>
       <div class="nav-links">
@@ -1018,75 +1170,181 @@ html:not(.dark) .qe-dl-input{background:#FFFFFF;color:#0F172A;border-color:#94A3
         <span class="glyph g-t">&#952;</span>
         <img class="hero-img hero-img-light" src="/assets/brand/hero-quantum-light.webp?v=2" alt="" width="560" height="560" decoding="async" fetchpriority="high" />
         <img class="hero-img hero-img-dark" src="/assets/brand/hero-quantum-dark.webp?v=2" alt="" width="560" height="560" decoding="async" />
+        <svg class="hero-electron-overlay" viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <filter id="hero-el-glow" x="-80%" y="-80%" width="260%" height="260%">
+              <feGaussianBlur stdDeviation="3.2" result="blur" />
+              <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+            </filter>
+          </defs>
+          <!-- Orbit 1: Neon Orchid -->
+          <g transform="translate(200 200) rotate(-62)">
+            <ellipse cx="0" cy="0" rx="176" ry="66" stroke="#C780F9" stroke-opacity="0.34" stroke-width="1.5" stroke-dasharray="6 6" />
+            <g filter="url(#hero-el-glow)">
+              <circle cx="0" cy="0" r="8.5" fill="#C780F9" fill-opacity="0.42" />
+              <circle cx="0" cy="0" r="4.4" fill="#E9D5FF" />
+              <circle cx="0" cy="0" r="2.0" fill="#FFFFFF" />
+              <animateMotion dur="5.8s" begin="-0.5s" repeatCount="indefinite" path="M 176 0 A 176 66 0 1 0 -176 0 A 176 66 0 1 0 176 0 Z" />
+            </g>
+            <g filter="url(#hero-el-glow)">
+              <circle cx="0" cy="0" r="6.5" fill="#C780F9" fill-opacity="0.36" />
+              <circle cx="0" cy="0" r="3.4" fill="#59D9D9" />
+              <circle cx="0" cy="0" r="1.5" fill="#FFFFFF" />
+              <animateMotion dur="5.8s" begin="-3.4s" repeatCount="indefinite" path="M 176 0 A 176 66 0 1 0 -176 0 A 176 66 0 1 0 176 0 Z" />
+            </g>
+          </g>
+          <!-- Orbit 2: Electric Neon Green -->
+          <g transform="translate(200 200) rotate(28)">
+            <ellipse cx="0" cy="0" rx="178" ry="68" stroke="#3BD962" stroke-opacity="0.36" stroke-width="1.5" stroke-dasharray="8 6" />
+            <g filter="url(#hero-el-glow)">
+              <circle cx="0" cy="0" r="9.0" fill="#3BD962" fill-opacity="0.45" />
+              <circle cx="0" cy="0" r="4.6" fill="#AED911" />
+              <circle cx="0" cy="0" r="2.1" fill="#FFFFFF" />
+              <animateMotion dur="4.9s" begin="-1.2s" repeatCount="indefinite" path="M -178 0 A 178 68 0 1 1 178 0 A 178 68 0 1 1 -178 0 Z" />
+            </g>
+            <g filter="url(#hero-el-glow)">
+              <circle cx="0" cy="0" r="6.5" fill="#3BD962" fill-opacity="0.35" />
+              <circle cx="0" cy="0" r="3.3" fill="#B6F6F3" />
+              <circle cx="0" cy="0" r="1.5" fill="#FFFFFF" />
+              <animateMotion dur="4.9s" begin="-3.65s" repeatCount="indefinite" path="M -178 0 A 178 68 0 1 1 178 0 A 178 68 0 1 1 -178 0 Z" />
+            </g>
+          </g>
+          <!-- Orbit 3: Gold / Orange -->
+          <g transform="translate(200 200) rotate(-18)">
+            <ellipse cx="0" cy="0" rx="172" ry="62" stroke="#FF8C3B" stroke-opacity="0.34" stroke-width="1.5" stroke-dasharray="5 7" />
+            <g filter="url(#hero-el-glow)">
+              <circle cx="0" cy="0" r="8.5" fill="#FF8C3B" fill-opacity="0.45" />
+              <circle cx="0" cy="0" r="4.5" fill="#F2CD5C" />
+              <circle cx="0" cy="0" r="2.0" fill="#FFFFFF" />
+              <animateMotion dur="6.4s" begin="-2.1s" repeatCount="indefinite" path="M 172 0 A 172 62 0 1 0 -172 0 A 172 62 0 1 0 172 0 Z" />
+            </g>
+            <g filter="url(#hero-el-glow)">
+              <circle cx="0" cy="0" r="6.5" fill="#59D9D9" fill-opacity="0.38" />
+              <circle cx="0" cy="0" r="3.4" fill="#F2CD5C" />
+              <circle cx="0" cy="0" r="1.5" fill="#FFFFFF" />
+              <animateMotion dur="6.4s" begin="-5.3s" repeatCount="indefinite" path="M 172 0 A 172 62 0 1 0 -172 0 A 172 62 0 1 0 172 0 Z" />
+            </g>
+          </g>
+        </svg>
       </div>
     </section>
 
     <section class="preview" id="preview">
       <div class="preview-head">
         <div>
-          <span class="eyebrow"><i></i>Real Platform Captures &middot; QUANTUMEDGE ALPHA v2</span>
-          <h2 class="section-title">Inside the live trading terminal.</h2>
-          <p class="preview-sub">Real captures straight from QuantumEdge Alpha &mdash; synchronized Monte Carlo cones, 3D SVI volatility surfaces, dealer Greek heatmaps, and QES physics-engine sizing.</p>
+          <span class="eyebrow"><i></i>Real Platform Captures &middot; All 15 Terminal Modules</span>
+          <h2 class="section-title">Inside the unified quant terminal.</h2>
+          <p class="preview-sub">Every screen captured live from QuantumEdge Alpha in the new multi-spectral neon color scheme &mdash; execution charts, 3D SVI surfaces, 0DTE AAD-GEX fusion, stress matrices, backtesting, AI copilot, and more.</p>
         </div>
-        <a class="preview-launch" href="/app.html">Launch interactive terminal &rarr;</a>
+        <a class="preview-launch" href="/app.html">Launch Free Web Demo &rarr;</a>
       </div>
 
       <div class="preview-tabs" role="tablist" aria-label="Trading terminal screen previews">
-        <button type="button" class="preview-tab is-active" role="tab" aria-selected="true" data-idx="0"><i></i>Fusion Desk</button>
-        <button type="button" class="preview-tab" role="tab" aria-selected="false" data-idx="1"><i></i>3D Vol &amp; Regime</button>
-        <button type="button" class="preview-tab" role="tab" aria-selected="false" data-idx="2"><i></i>Flow &amp; Breadth</button>
-        <button type="button" class="preview-tab" role="tab" aria-selected="false" data-idx="3"><i></i>Strategy &amp; CVaR</button>
-        <button type="button" class="preview-tab" role="tab" aria-selected="false" data-idx="4"><i></i>Quantum Pulse</button>
+        <button type="button" class="preview-tab is-active" role="tab" aria-selected="true" data-idx="0"><i></i>Chart Terminal</button>
+        <button type="button" class="preview-tab" role="tab" aria-selected="false" data-idx="1"><i></i>3D Vol Surface</button>
+        <button type="button" class="preview-tab" role="tab" aria-selected="false" data-idx="2"><i></i>0DTE AAD-GEX</button>
+        <button type="button" class="preview-tab" role="tab" aria-selected="false" data-idx="3"><i></i>Stress &amp; Risk</button>
+        <button type="button" class="preview-tab" role="tab" aria-selected="false" data-idx="4"><i></i>Journal &amp; Trial</button>
+        <button type="button" class="preview-tab" role="tab" aria-selected="false" data-idx="5"><i></i>Alpha Scanner</button>
+        <button type="button" class="preview-tab" role="tab" aria-selected="false" data-idx="6"><i></i>Strategy Lab</button>
+        <button type="button" class="preview-tab" role="tab" aria-selected="false" data-idx="7"><i></i>Payoff Lab</button>
+        <button type="button" class="preview-tab" role="tab" aria-selected="false" data-idx="8"><i></i>Macro Intel</button>
+        <button type="button" class="preview-tab" role="tab" aria-selected="false" data-idx="9"><i></i>Correlation</button>
+        <button type="button" class="preview-tab" role="tab" aria-selected="false" data-idx="10"><i></i>Vol Analysis</button>
+        <button type="button" class="preview-tab" role="tab" aria-selected="false" data-idx="11"><i></i>Market Regime</button>
+        <button type="button" class="preview-tab" role="tab" aria-selected="false" data-idx="12"><i></i>Liquidity Map</button>
+        <button type="button" class="preview-tab" role="tab" aria-selected="false" data-idx="13"><i></i>Sentiment Radar</button>
+        <button type="button" class="preview-tab" role="tab" aria-selected="false" data-idx="14"><i></i>Drive Vault</button>
       </div>
 
       <div class="preview-stage">
         <div class="stage-bar">
           <div class="stage-dots" aria-hidden="true"><span class="d-red"></span><span class="d-amber"></span><span class="d-green"></span></div>
-          <div class="stage-route" id="qe-stage-route">quantumedgealpha.com/app.html &middot; Fusion Desk</div>
+          <div class="stage-route" id="qe-stage-route">QuantumEdge Alpha Desktop &middot; 01 / 15 &middot; Chart Terminal</div>
           <button type="button" class="stage-zoom" id="qe-stage-zoom" aria-label="Expand terminal screenshot">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
             <span>Click to zoom</span>
           </button>
         </div>
         <div class="stage-media" id="qe-stage-media" role="button" tabindex="0" aria-label="Click to zoom screenshot">
-          <img id="qe-preview-img" src="/assets/previews/app-fusion.webp?v=2" alt="QuantumEdge Alpha Fusion Desk with synchronized price Monte Carlo cone and time by strike exposure heatmap" decoding="async" />
+          <img id="qe-preview-img" src="/assets/previews/terminal-terminal.webp?v=3" alt="QuantumEdge Alpha Unified Chart Terminal with multi-horizon AI forecasting cones, Order Book DOM, and Order Panel" decoding="async" />
         </div>
         <div class="stage-foot">
           <div class="stage-copy">
-            <h3 id="qe-stage-title">Fusion Desk &mdash; Price Cone &amp; Gamma Heatmap</h3>
-            <p id="qe-stage-desc">Live SPX 0DTE price action overlaid with dealer Call/Put walls, Gamma Flip, P10&ndash;P90 Monte Carlo dispersion cones, and a synchronized time &times; strike exposure heatmap.</p>
+            <h3 id="qe-stage-title">01. Chart Terminal &mdash; Multi-Horizon AI Forecast &amp; Execution Desk</h3>
+            <p id="qe-stage-desc">TradingView lightweight charts overlaid with multi-horizon AI probability cones, live Order Book DOM, Predictive Matrix, and stage-only paper order execution.</p>
           </div>
           <div class="stage-meta">
             <div class="stage-pills" id="qe-stage-pills">
-              <span class="stage-pill pill-teal">Net GEX +$1.84B</span>
-              <span class="stage-pill pill-ice">P10-P90 Monte Carlo</span>
-              <span class="stage-pill pill-crimson">AAD-GEX Confluence</span>
+              <span class="stage-pill pill-teal">Free Preview Included</span>
+              <span class="stage-pill pill-ice">AI Forecast Cones</span>
+              <span class="stage-pill pill-violet">DOM &amp; Paper Desk</span>
             </div>
-            <span class="stage-note">Illustrative demo data &middot; Captured from /app.html</span>
+            <span class="stage-note">Live capture from Unified Quant Terminal v1.0 &middot; New Multi-Spectral Theme</span>
           </div>
         </div>
       </div>
 
-      <div class="preview-thumbs" aria-label="Preview thumbnails">
+      <div class="preview-thumbs" aria-label="All 15 terminal module previews">
         <button type="button" class="preview-thumb is-active" data-idx="0">
-          <img src="/assets/previews/app-fusion.webp?v=2" alt="Fusion Desk thumbnail" loading="lazy" decoding="async" />
-          <span>01 &middot; Fusion Desk</span>
+          <img src="/assets/previews/terminal-terminal.webp?v=3" alt="Chart Terminal preview" loading="lazy" decoding="async" />
+          <div class="thumb-head"><span class="thumb-title">01 &middot; Chart Terminal</span><span class="thumb-tier t-free">Free</span></div>
         </button>
         <button type="button" class="preview-thumb" data-idx="1">
-          <img src="/assets/previews/app-vol-regime.webp?v=2" alt="3D Vol & Regime thumbnail" loading="lazy" decoding="async" />
-          <span>02 &middot; 3D Vol &amp; Regime</span>
+          <img src="/assets/previews/terminal-surface.webp?v=3" alt="3D Vol Surface preview" loading="lazy" decoding="async" />
+          <div class="thumb-head"><span class="thumb-title">02 &middot; 3D Vol Surface</span><span class="thumb-tier t-pro">Pro</span></div>
         </button>
         <button type="button" class="preview-thumb" data-idx="2">
-          <img src="/assets/previews/app-flow-breadth.webp?v=2" alt="Flow & Breadth thumbnail" loading="lazy" decoding="async" />
-          <span>03 &middot; Flow &amp; Breadth</span>
+          <img src="/assets/previews/terminal-fusion.webp?v=3" alt="0DTE AAD-GEX Fusion preview" loading="lazy" decoding="async" />
+          <div class="thumb-head"><span class="thumb-title">03 &middot; 0DTE AAD-GEX</span><span class="thumb-tier t-pro">Pro</span></div>
         </button>
         <button type="button" class="preview-thumb" data-idx="3">
-          <img src="/assets/previews/app-strategy-cvar.webp?v=2" alt="Strategy & CVaR thumbnail" loading="lazy" decoding="async" />
-          <span>04 &middot; Strategy &amp; CVaR</span>
+          <img src="/assets/previews/terminal-stress.webp?v=3" alt="Stress & Risk Matrix preview" loading="lazy" decoding="async" />
+          <div class="thumb-head"><span class="thumb-title">04 &middot; Stress &amp; Risk</span><span class="thumb-tier t-pro">Pro</span></div>
         </button>
         <button type="button" class="preview-thumb" data-idx="4">
-          <img src="/assets/previews/app-alphapulse.webp?v=2" alt="Quantum Pulse Forecast thumbnail" loading="lazy" decoding="async" />
-          <span>05 &middot; Quantum Pulse</span>
+          <img src="/assets/previews/terminal-portfolio.webp?v=3" alt="Portfolio & Trial Scorecard preview" loading="lazy" decoding="async" />
+          <div class="thumb-head"><span class="thumb-title">05 &middot; Journal &amp; Trial</span><span class="thumb-tier t-pro">Pro</span></div>
+        </button>
+        <button type="button" class="preview-thumb" data-idx="5">
+          <img src="/assets/previews/terminal-scanner.webp?v=3" alt="Alpha Matrix Scanner preview" loading="lazy" decoding="async" />
+          <div class="thumb-head"><span class="thumb-title">06 &middot; Alpha Scanner</span><span class="thumb-tier t-core">Core</span></div>
+        </button>
+        <button type="button" class="preview-thumb" data-idx="6">
+          <img src="/assets/previews/terminal-backtest.webp?v=3" alt="Quant Strategy Lab Backtester preview" loading="lazy" decoding="async" />
+          <div class="thumb-head"><span class="thumb-title">07 &middot; Strategy Lab</span><span class="thumb-tier t-pro">Pro</span></div>
+        </button>
+        <button type="button" class="preview-thumb" data-idx="7">
+          <img src="/assets/previews/terminal-options.webp?v=3" alt="Options Payoff Lab preview" loading="lazy" decoding="async" />
+          <div class="thumb-head"><span class="thumb-title">08 &middot; Payoff Lab</span><span class="thumb-tier t-free">Free</span></div>
+        </button>
+        <button type="button" class="preview-thumb" data-idx="8">
+          <img src="/assets/previews/terminal-macro.webp?v=3" alt="Macro News Intelligence preview" loading="lazy" decoding="async" />
+          <div class="thumb-head"><span class="thumb-title">09 &middot; Macro Intel</span><span class="thumb-tier t-core">Core</span></div>
+        </button>
+        <button type="button" class="preview-thumb" data-idx="9">
+          <img src="/assets/previews/terminal-correlation.webp?v=3" alt="Cross Correlation Matrix preview" loading="lazy" decoding="async" />
+          <div class="thumb-head"><span class="thumb-title">10 &middot; Correlation</span><span class="thumb-tier t-core">Core</span></div>
+        </button>
+        <button type="button" class="preview-thumb" data-idx="10">
+          <img src="/assets/previews/terminal-volatility.webp?v=3" alt="Volatility Analysis preview" loading="lazy" decoding="async" />
+          <div class="thumb-head"><span class="thumb-title">11 &middot; Vol Analysis</span><span class="thumb-tier t-free">Free</span></div>
+        </button>
+        <button type="button" class="preview-thumb" data-idx="11">
+          <img src="/assets/previews/terminal-regimes.webp?v=3" alt="Market Regime Monitor preview" loading="lazy" decoding="async" />
+          <div class="thumb-head"><span class="thumb-title">12 &middot; Market Regime</span><span class="thumb-tier t-core">Core</span></div>
+        </button>
+        <button type="button" class="preview-thumb" data-idx="12">
+          <img src="/assets/previews/terminal-liquidity.webp?v=3" alt="Liquidity Heatmap preview" loading="lazy" decoding="async" />
+          <div class="thumb-head"><span class="thumb-title">13 &middot; Liquidity Map</span><span class="thumb-tier t-pro">Pro</span></div>
+        </button>
+        <button type="button" class="preview-thumb" data-idx="13">
+          <img src="/assets/previews/terminal-sentiment.webp?v=3" alt="Sentiment Radar preview" loading="lazy" decoding="async" />
+          <div class="thumb-head"><span class="thumb-title">14 &middot; Sentiment Radar</span><span class="thumb-tier t-core">Core</span></div>
+        </button>
+        <button type="button" class="preview-thumb" data-idx="14">
+          <img src="/assets/previews/terminal-drive.webp?v=3" alt="Google Drive Vault preview" loading="lazy" decoding="async" />
+          <div class="thumb-head"><span class="thumb-title">15 &middot; Drive Vault</span><span class="thumb-tier t-pro">Pro</span></div>
         </button>
       </div>
     </section>
@@ -1491,64 +1749,124 @@ html:not(.dark) .qe-dl-input{background:#FFFFFF;color:#0F172A;border-color:#94A3
   (function(){
     var slides = [
       {
-        src: '/assets/previews/app-fusion.webp?v=2',
-        route: 'quantumedgealpha.com/app.html · Fusion Desk',
-        title: 'Fusion Desk — Price Cone & Gamma Heatmap',
-        alt: 'QuantumEdge Alpha Fusion Desk with synchronized price Monte Carlo cone and time by strike exposure heatmap',
-        desc: 'Live SPX 0DTE price action overlaid with dealer Call/Put walls, Gamma Flip, P10–P90 Monte Carlo dispersion cones, and a synchronized time × strike exposure heatmap.',
-        pills: [
-          ['Net GEX +$1.84B', 'pill-teal'],
-          ['P10-P90 Monte Carlo', 'pill-ice'],
-          ['AAD-GEX Confluence', 'pill-crimson']
-        ]
+        src: '/assets/previews/terminal-terminal.webp?v=3',
+        route: 'QuantumEdge Alpha Desktop · 01 / 15 · Chart Terminal',
+        title: '01. Chart Terminal — Multi-Horizon AI Forecast & Execution Desk',
+        alt: 'QuantumEdge Alpha Chart Terminal showing interactive candlesticks, AI forecast cones, Order Book DOM, and Order Panel',
+        desc: 'TradingView lightweight charts overlaid with multi-horizon AI probability cones, live Order Book DOM, Predictive Matrix, and stage-only paper order execution.',
+        pills: [['Free Preview', 'pill-teal'], ['AI Forecast Cones', 'pill-ice'], ['DOM & Paper Desk', 'pill-violet']]
       },
       {
-        src: '/assets/previews/app-vol-regime.webp?v=2',
-        route: 'quantumedgealpha.com/app.html · Vol & Regime',
-        title: '3D SVI Volatility Surface & HMM Regime Engine',
-        alt: 'QuantumEdge Alpha 3D Gatheral SVI volatility surface, Durrleman butterfly arbitrage checks, and 3-state HMM regime monitor',
-        desc: 'Interactive 3D Gatheral SVI volatility surface with live Durrleman butterfly & Roger Lee checks, 3-state Gaussian HMM posteriors, and Halton-QMC dealer feedback simulation.',
-        pills: [
-          ['3D SVI Manifold', 'pill-ice'],
-          ['3-State HMM Viterbi', 'pill-teal'],
-          ['Halton-QMC 25x Var', 'pill-cobalt']
-        ]
+        src: '/assets/previews/terminal-surface.webp?v=3',
+        route: 'QuantumEdge Alpha Desktop · 02 / 15 · 3D Vol Surface',
+        title: '02. 3D Volatility Surface — Gatheral SVI Arbitrage Manifold',
+        alt: 'QuantumEdge Alpha 3D Gatheral SVI volatility surface with Durrleman butterfly and Roger Lee wing diagnostics',
+        desc: 'Interactive 3D Gatheral SVI implied-volatility manifold with live Durrleman butterfly arbitrage checks, Roger Lee slope bounds, and multi-expiry term structure.',
+        pills: [['Pro Quant', 'pill-crimson'], ['3D SVI Manifold', 'pill-ice'], ['No-Arb Verified', 'pill-teal']]
       },
       {
-        src: '/assets/previews/app-flow-breadth.webp?v=2',
-        route: 'quantumedgealpha.com/app.html · Flow & Breadth',
-        title: 'Strike Exposure Ladder & Breadth $ADD Filter',
-        alt: 'QuantumEdge Alpha participant-segmented GEX, DEX, Vanna, and Charm strike ladder with NYSE breadth confirmation',
-        desc: 'Participant-segmented GEX, DEX, Vanna, and Charm strike ladder paired with Advance–Decline GEX tiers and intraday NYSE $ADD / VOLD breadth confirmation.',
-        pills: [
-          ['GEX / DEX / Vanna / Charm', 'pill-teal'],
-          ['Short Gamma Zones', 'pill-crimson'],
-          ['NYSE $ADD + VOLD', 'pill-cobalt']
-        ]
+        src: '/assets/previews/terminal-fusion.webp?v=3',
+        route: 'QuantumEdge Alpha Desktop · 03 / 15 · 0DTE AAD-GEX Fusion',
+        title: '03. 0DTE AAD-GEX Fusion — Dealer Walls, Vanna & Charm',
+        alt: 'QuantumEdge Alpha 0DTE SPX AAD-GEX Fusion scanner with call wall, put wall, gamma flip, and breadth confluence',
+        desc: 'Real-time 0DTE SPX dealer gamma, Vanna, and Charm positioning fused with Advance–Decline GEX tiers and NYSE $ADD / VOLD breadth confirmation.',
+        pills: [['Pro Quant', 'pill-crimson'], ['GEX / Vanna / Charm', 'pill-teal'], ['AAD-GEX Confluence', 'pill-violet']]
       },
       {
-        src: '/assets/previews/app-strategy-cvar.webp?v=2',
-        route: 'quantumedgealpha.com/app.html · Strategy & CVaR',
-        title: 'Confidence-Gated Payoff Architect & Simplex CVaR',
-        alt: 'QuantumEdge Alpha multi-leg options payoff architect with dynamic fractional Kelly sizing and Simplex CVaR optimizer',
-        desc: '5-gate strategy recommender, interactive multi-leg payoff & Black-Scholes Greeks architect, dynamic fractional Kelly sizer, and HMM-coupled Simplex CVaR optimizer.',
-        pills: [
-          ['86% Confidence Gate', 'pill-teal'],
-          ['Dynamic Kelly Sizer', 'pill-cobalt'],
-          ['Simplex CVaR Tail Opt', 'pill-violet']
-        ]
+        src: '/assets/previews/terminal-stress.webp?v=3',
+        route: 'QuantumEdge Alpha Desktop · 04 / 15 · Stress & Risk',
+        title: '04. Stress & Risk — 2D Black-Swan Matrix, HMM & Simplex CVaR',
+        alt: 'QuantumEdge Alpha 2D Black-Swan stress test matrix, Gaussian HMM regime engine, and projected simplex CVaR optimizer',
+        desc: '2D Spot × Volatility Black-Swan stress matrix coupled with 3-state Gaussian HMM Viterbi regime detection, dealer-feedback Monte Carlo, and Simplex CVaR allocation.',
+        pills: [['Pro Quant', 'pill-crimson'], ['2D Black-Swan', 'pill-cobalt'], ['Simplex CVaR + HMM', 'pill-violet']]
       },
       {
-        src: '/assets/previews/app-alphapulse.webp?v=2',
-        route: 'Quantum Pulse · BTC/USD Forecast Overlay',
-        title: 'Quantum Pulse Chart — Bid Walls & 90% AI Forecast Cone',
-        alt: 'Quantum Pulse BTC/USD candlestick chart showing clustered liquidity bid walls, EMA 20/50 trendlines, and 90 percent AI forecast bands',
-        desc: 'Live liquidity wall clustering ($13.6M–$17.4M bid shelves) combined with EMA 20/50 trend tracking and upper/lower 90% AI forecast confidence envelopes.',
-        pills: [
-          ['Liquidity Bid Walls', 'pill-teal'],
-          ['90% Forecast Bands', 'pill-ice'],
-          ['EMA 20 / 50 Trend', 'pill-cobalt']
-        ]
+        src: '/assets/previews/terminal-portfolio.webp?v=3',
+        route: 'QuantumEdge Alpha Desktop · 05 / 15 · Journal & Trial Scorecard',
+        title: '05. Portfolio & Trial Edge Scorecard — Attribution & Audit Ledger',
+        alt: 'QuantumEdge Alpha Portfolio Positions, PnL Heatmap, and 45-Day Trial Edge Scorecard with win rate and profit factor',
+        desc: 'Automated SQLite trade journal tracking win rate, profit factor, expectancy, drawdown envelopes, calendar PnL attribution heatmaps, and 1-click CSV export.',
+        pills: [['Pro Quant', 'pill-crimson'], ['Trial Scorecard', 'pill-teal'], ['PnL Heatmap & CSV', 'pill-ice']]
+      },
+      {
+        src: '/assets/previews/terminal-scanner.webp?v=3',
+        route: 'QuantumEdge Alpha Desktop · 06 / 15 · Alpha Matrix Scanner',
+        title: '06. Alpha Matrix Scanner — Cross-Asset Signal Confluence',
+        alt: 'QuantumEdge Alpha Matrix Scanner ranking equities, indices, futures, and crypto by composite alpha score',
+        desc: 'Cross-asset opportunity scanner ranking SPX, QQQ, ES, NQ, NVDA, BTC, and macro instruments by composite alpha score, momentum, and volatility edge.',
+        pills: [['Core Desktop ($199)', 'pill-teal'], ['Multi-Asset Scan', 'pill-ice'], ['BYOK Live Feeds', 'pill-cobalt']]
+      },
+      {
+        src: '/assets/previews/terminal-backtest.webp?v=3',
+        route: 'QuantumEdge Alpha Desktop · 07 / 15 · Quant Strategy Lab',
+        title: '07. Quant Strategy Lab — Walk-Forward Backtester & Monte Carlo',
+        alt: 'QuantumEdge Alpha Strategy Backtester showing equity curve, Sharpe ratio, max drawdown, and Monte Carlo paths',
+        desc: 'Systematic strategy backtester with realistic fee/slippage friction modeling, walk-forward validation, parameter sweeps, and Monte Carlo drawdown envelopes.',
+        pills: [['Pro Quant', 'pill-crimson'], ['Walk-Forward Test', 'pill-teal'], ['Friction Accounting', 'pill-violet']]
+      },
+      {
+        src: '/assets/previews/terminal-options.webp?v=3',
+        route: 'QuantumEdge Alpha Desktop · 08 / 15 · Options Payoff Lab',
+        title: '08. Options Payoff Lab — Multi-Leg Builder & Second-Order Greeks',
+        alt: 'QuantumEdge Alpha Options Strategy Payoff Lab with Iron Condor, Jade Lizard, and interactive expiration curves',
+        desc: 'Interactive multi-leg options architect supporting Iron Condors, Jade Lizards, Verticals, and Calendars with live T+0 / expiration payoff and full Greeks.',
+        pills: [['Free Preview', 'pill-teal'], ['Multi-Leg Architect', 'pill-violet'], ['Full BS Greeks', 'pill-ice']]
+      },
+      {
+        src: '/assets/previews/terminal-macro.webp?v=3',
+        route: 'QuantumEdge Alpha Desktop · 09 / 15 · Macro Intelligence',
+        title: '09. Macro Intelligence — Live News Feed & Catalyst Impact Scoring',
+        alt: 'QuantumEdge Alpha Macro News Intelligence dashboard with real-time headlines, asset tags, and sentiment scoring',
+        desc: 'Live aggregated macro headlines and catalyst feed with automated directional impact scoring, asset tagging, and Gemini AI briefing synthesis.',
+        pills: [['Core Desktop ($199)', 'pill-teal'], ['Live News Feed', 'pill-ice'], ['Catalyst Scoring', 'pill-cobalt']]
+      },
+      {
+        src: '/assets/previews/terminal-correlation.webp?v=3',
+        route: 'QuantumEdge Alpha Desktop · 10 / 15 · Cross Correlation',
+        title: '10. Cross Correlation — Dynamic Regime & Hedge Matrix',
+        alt: 'QuantumEdge Alpha Cross Correlation Matrix displaying rolling correlations across indices, rates, vol, and crypto',
+        desc: 'Rolling cross-asset correlation heatmap across SPX, QQQ, VIX, TLT, Gold, and Crypto to detect regime breakdowns and optimize portfolio hedges.',
+        pills: [['Core Desktop ($199)', 'pill-teal'], ['Rolling Matrix', 'pill-violet'], ['Hedge Diagnostics', 'pill-ice']]
+      },
+      {
+        src: '/assets/previews/terminal-volatility.webp?v=3',
+        route: 'QuantumEdge Alpha Desktop · 11 / 15 · Volatility Analysis',
+        title: '11. Volatility Analysis — IV vs. RV, Skew & VRP Diagnostics',
+        alt: 'QuantumEdge Alpha Volatility Analysis view comparing implied volatility, realized volatility, and variance risk premium',
+        desc: 'Implied vs. realized volatility comparison, IV rank & percentile tracking, 25-delta put/call skew monitoring, and variance risk premium (VRP) harvesting zones.',
+        pills: [['Free Preview', 'pill-teal'], ['IV / RV Spread', 'pill-ice'], ['25Δ Skew & VRP', 'pill-cobalt']]
+      },
+      {
+        src: '/assets/previews/terminal-regimes.webp?v=3',
+        route: 'QuantumEdge Alpha Desktop · 12 / 15 · Market Regime',
+        title: '12. Market Regime — Trend, Mean-Reversion & Vol State Classifier',
+        alt: 'QuantumEdge Alpha Market Regime monitor classifying low-vol pinning, trending expansion, and tail-risk regimes',
+        desc: 'Systematic market state classifier tracking pinned mean-reversion, directional gamma squeezes, and high-vol tail regimes to adapt sizing dynamically.',
+        pills: [['Core Desktop ($199)', 'pill-teal'], ['Regime Classifier', 'pill-crimson'], ['Dynamic Risk Budget', 'pill-violet']]
+      },
+      {
+        src: '/assets/previews/terminal-liquidity.webp?v=3',
+        route: 'QuantumEdge Alpha Desktop · 13 / 15 · Liquidity Heatmap',
+        title: '13. Liquidity Heatmap — Resting Order Walls & Sweep Detection',
+        alt: 'QuantumEdge Alpha Liquidity Heatmap visualizing dense resting bid/ask walls and orderflow absorption zones',
+        desc: 'Depth-of-book liquidity heatmap visualizing dense resting bid/ask shelves, stop-hunt magnet zones, and intraday institutional absorption.',
+        pills: [['Pro Quant', 'pill-crimson'], ['Resting Liquidity', 'pill-teal'], ['Sweep Detection', 'pill-ice']]
+      },
+      {
+        src: '/assets/previews/terminal-sentiment.webp?v=3',
+        route: 'QuantumEdge Alpha Desktop · 14 / 15 · Sentiment Radar',
+        title: '14. Sentiment Radar — Positioning Ribbon & Crowd Extremes',
+        alt: 'QuantumEdge Alpha Sentiment Radar with multi-factor gauge, intensity ribbon, and predictive sentiment heatmap',
+        desc: 'Multi-factor sentiment radar combining intensity ribbons, crowd-positioning gauges, predictive sentiment heatmaps, and contrarian extreme alerts.',
+        pills: [['Core Desktop ($199)', 'pill-teal'], ['Sentiment Ribbon', 'pill-violet'], ['Contrarian Extremes', 'pill-cobalt']]
+      },
+      {
+        src: '/assets/previews/terminal-drive.webp?v=3',
+        route: 'QuantumEdge Alpha Desktop · 15 / 15 · Google Drive Vault',
+        title: '15. Google Drive Vault — Trade Journal & Snapshot Archiving',
+        alt: 'QuantumEdge Alpha Google Drive Vault for syncing trade journals, CSV scorecards, and quant snapshots',
+        desc: 'One-click backup and syncing of your trade blotters, 45-day trial CSV scorecards, and market microstructure snapshots directly to your private Google Drive.',
+        pills: [['Pro Quant', 'pill-crimson'], ['Cloud Sync', 'pill-ice'], ['Private Archive', 'pill-teal']]
       }
     ];
     var img = document.getElementById('qe-preview-img');
