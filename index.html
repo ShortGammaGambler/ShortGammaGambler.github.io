@@ -1972,8 +1972,143 @@ html:not(.dark) .qe-hud-card{
 <footer id="footer">
   <div class="wrap">
     <div class="foot-top">
-      <a class="brand" href="/">
-        <img class="brand-mark" src="/assets/brand/mark.svg" alt="" width="38" height="38" />
+      <a class="brand" href="/" aria-label="QuantumEdge Alpha home">
+        <svg class="brand-mark qe-atom-logo" width="42" height="42" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="QuantumEdge Alpha animated atom logo" style="width:42px;height:42px;">
+          <defs>
+            <radialGradient id="ftr-ambient" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#04BF8A" stop-opacity="0.34" />
+              <stop offset="52%" stop-color="#C780F9" stop-opacity="0.22" />
+              <stop offset="100%" stop-color="#051D26" stop-opacity="0" />
+            </radialGradient>
+            <radialGradient id="ftr-core-bg" cx="42%" cy="38%" r="62%">
+              <stop offset="0%" stop-color="#024059" />
+              <stop offset="60%" stop-color="#2A3159" />
+              <stop offset="100%" stop-color="#051D26" />
+            </radialGradient>
+            <linearGradient id="ftr-q-outer" x1="8%" y1="12%" x2="92%" y2="88%">
+              <stop offset="0%" stop-color="#C780F9" />
+              <stop offset="34%" stop-color="#59D9D9" />
+              <stop offset="68%" stop-color="#3BD962" />
+              <stop offset="100%" stop-color="#F2CD5C" />
+            </linearGradient>
+            <linearGradient id="ftr-q-inner" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#C780F9" stop-opacity="0.92" />
+              <stop offset="35%" stop-color="#59D9D9" stop-opacity="0.88" />
+              <stop offset="70%" stop-color="#3BD962" stop-opacity="0.90" />
+              <stop offset="100%" stop-color="#F2CD5C" stop-opacity="0.92" />
+            </linearGradient>
+            <linearGradient id="ftr-tail-top" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#04BF8A" />
+              <stop offset="52%" stop-color="#3BD962" />
+              <stop offset="100%" stop-color="#AED911" />
+            </linearGradient>
+            <linearGradient id="ftr-tail-side" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#1E397B" />
+              <stop offset="100%" stop-color="#051D26" />
+            </linearGradient>
+            <radialGradient id="ftr-nuc-glow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#B6F6F3" stop-opacity="0.64" />
+              <stop offset="45%" stop-color="#C780F9" stop-opacity="0.32" />
+              <stop offset="100%" stop-color="#04BF8A" stop-opacity="0" />
+            </radialGradient>
+            <radialGradient id="ftr-orb-cyan" cx="35%" cy="30%" r="65%">
+              <stop offset="0%" stop-color="#B6F6F3" />
+              <stop offset="40%" stop-color="#59D9D9" />
+              <stop offset="100%" stop-color="#1E397B" />
+            </radialGradient>
+            <radialGradient id="ftr-orb-em" cx="35%" cy="30%" r="65%">
+              <stop offset="0%" stop-color="#AED911" />
+              <stop offset="40%" stop-color="#3BD962" />
+              <stop offset="100%" stop-color="#04BF8A" />
+            </radialGradient>
+            <radialGradient id="ftr-orb-or" cx="35%" cy="30%" r="65%">
+              <stop offset="0%" stop-color="#F2CD5C" />
+              <stop offset="42%" stop-color="#FF8C3B" />
+              <stop offset="100%" stop-color="#F25050" />
+            </radialGradient>
+            <radialGradient id="ftr-orb-wh" cx="38%" cy="35%" r="65%">
+              <stop offset="0%" stop-color="#FFFFFF" />
+              <stop offset="55%" stop-color="#B6F6F3" />
+              <stop offset="100%" stop-color="#C780F9" />
+            </radialGradient>
+            <linearGradient id="ftr-arrow-shaft" x1="38%" y1="64%" x2="76%" y2="24%">
+              <stop offset="0%" stop-color="#3BD962" />
+              <stop offset="50%" stop-color="#59D9D9" />
+              <stop offset="100%" stop-color="#F2CD5C" />
+            </linearGradient>
+            <linearGradient id="ftr-arrow-head" x1="0%" y1="100%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#F2CD5C" />
+              <stop offset="100%" stop-color="#FF8C3B" />
+            </linearGradient>
+            <filter id="ftr-el-glow" x="-70%" y="-70%" width="240%" height="240%">
+              <feGaussianBlur stdDeviation="1.8" result="blur" />
+              <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+            </filter>
+          </defs>
+          <circle cx="50" cy="50" r="48" fill="url(#ftr-ambient)" />
+          <g fill="none" stroke-linecap="round">
+            <g transform="translate(50 50) rotate(-72)">
+              <ellipse cx="0" cy="0" rx="43" ry="17" stroke="#C780F9" stroke-opacity="0.30" stroke-width="3.0" />
+              <ellipse cx="0" cy="0" rx="43" ry="17" stroke="#C780F9" stroke-opacity="0.90" stroke-width="1.4" />
+            </g>
+            <g transform="translate(50 50) rotate(32)">
+              <ellipse cx="0" cy="0" rx="43" ry="17" stroke="#3BD962" stroke-opacity="0.30" stroke-width="3.0" />
+              <ellipse cx="0" cy="0" rx="43" ry="17" stroke="#3BD962" stroke-opacity="0.90" stroke-width="1.4" />
+            </g>
+            <g transform="translate(50 50) rotate(-32)">
+              <ellipse cx="0" cy="0" rx="43" ry="17" stroke="#59D9D9" stroke-opacity="0.28" stroke-width="3.0" />
+              <ellipse cx="0" cy="0" rx="43" ry="17" stroke="#59D9D9" stroke-opacity="0.88" stroke-width="1.4" />
+            </g>
+          </g>
+          <circle cx="50" cy="50" r="26.5" fill="url(#ftr-core-bg)" />
+          <circle cx="50" cy="50" r="25.5" stroke="url(#ftr-q-outer)" stroke-width="5.2" />
+          <circle cx="50" cy="50" r="28.1" stroke="url(#ftr-q-inner)" stroke-width="0.9" stroke-opacity="0.75" />
+          <circle cx="50" cy="50" r="22.4" stroke="url(#ftr-q-inner)" stroke-width="1.1" stroke-opacity="0.85" />
+          <g>
+            <polygon points="54,67 64,67 80,82 70,83" fill="url(#ftr-tail-side)" stroke="#1D5A7A" stroke-width="0.7" />
+            <polygon points="56,65 65,65 80,79 72,79" fill="url(#ftr-tail-top)" opacity="0.95" />
+          </g>
+          <g class="qe-atom-pulse">
+            <circle cx="50" cy="50" r="14" fill="url(#ftr-nuc-glow)" />
+            <circle cx="43.5" cy="46.5" r="3.4" fill="url(#ftr-orb-cyan)" />
+            <circle cx="55.5" cy="45.5" r="3.2" fill="url(#ftr-orb-cyan)" />
+            <circle cx="50.5" cy="42.5" r="3.5" fill="url(#ftr-orb-em)" />
+            <circle cx="43" cy="53.5" r="3.1" fill="url(#ftr-orb-or)" />
+            <circle cx="56" cy="54.5" r="3.4" fill="url(#ftr-orb-or)" />
+            <circle cx="49.5" cy="57.5" r="3.2" fill="url(#ftr-orb-em)" />
+            <circle cx="46.5" cy="50" r="3.3" fill="url(#ftr-orb-em)" />
+            <circle cx="54" cy="50.5" r="3.2" fill="url(#ftr-orb-cyan)" />
+            <circle cx="50" cy="50" r="3.7" fill="url(#ftr-orb-wh)" />
+          </g>
+          <g filter="url(#ftr-el-glow)">
+            <line x1="40.5" y1="60.5" x2="74" y2="27" stroke="url(#ftr-arrow-shaft)" stroke-width="3.3" stroke-linecap="round" />
+            <polygon points="80,21 67.5,24.5 72.5,28.5 76.5,33.5" fill="url(#ftr-arrow-head)" />
+          </g>
+          <g transform="translate(50 50) rotate(-72)">
+            <g filter="url(#ftr-el-glow)">
+              <circle cx="0" cy="0" r="4.0" fill="#C780F9" fill-opacity="0.48" />
+              <circle cx="0" cy="0" r="2.3" fill="#E9D5FF" />
+              <circle cx="0" cy="0" r="1.05" fill="#FFFFFF" />
+              <animateMotion dur="3.8s" begin="-0.7s" repeatCount="indefinite" path="M 43 0 A 43 17 0 1 0 -43 0 A 43 17 0 1 0 43 0 Z" />
+            </g>
+          </g>
+          <g transform="translate(50 50) rotate(32)">
+            <g filter="url(#ftr-el-glow)">
+              <circle cx="0" cy="0" r="4.0" fill="#3BD962" fill-opacity="0.48" />
+              <circle cx="0" cy="0" r="2.3" fill="#AED911" />
+              <circle cx="0" cy="0" r="1.05" fill="#FFFFFF" />
+              <animateMotion dur="3.1s" begin="-1.6s" repeatCount="indefinite" path="M -43 0 A 43 17 0 1 1 43 0 A 43 17 0 1 1 -43 0 Z" />
+            </g>
+          </g>
+          <g transform="translate(50 50) rotate(-32)">
+            <g filter="url(#ftr-el-glow)">
+              <circle cx="0" cy="0" r="4.0" fill="#FF8C3B" fill-opacity="0.48" />
+              <circle cx="0" cy="0" r="2.3" fill="#F2CD5C" />
+              <circle cx="0" cy="0" r="1.05" fill="#FFFFFF" />
+              <animateMotion dur="4.4s" begin="-2.9s" repeatCount="indefinite" path="M 43 0 A 43 17 0 1 0 -43 0 A 43 17 0 1 0 43 0 Z" />
+            </g>
+          </g>
+        </svg>
         <span class="brand-word"><b>QUANTUM</b><span><span class="e">EDGE</span> <span class="a">ALPHA</span></span></span>
       </a>
       <div class="foot-links">
