@@ -31,6 +31,7 @@
 <meta name="googlebot" content="index,follow" />
 <meta name="google-site-verification" content="cASoTNf-oHAD8zUNF90Y85m2pqqJsg28qjkGLOFVxj0" />
 <link rel="preload" href="/assets/brand/mark.svg" as="image" type="image/svg+xml" fetchpriority="high" />
+<link rel="preload" href="/assets/brand/hero-quantum-lab.jpg" as="image" type="image/jpeg" fetchpriority="high" />
 <link rel="preload" href="/assets/previews/terminal-terminal.webp?v=3" as="image" type="image/webp" />
 <link rel="preload" href="/assets/brand/hero-quantum-light.webp" as="image" type="image/webp" />
 <link rel="manifest" href="/manifest.json" />
@@ -984,6 +985,120 @@ html:not(.dark) .qe-dl-input{background:#FFFFFF;color:#0F172A;border-color:#94A3
 .feat-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:14px;padding-top:10px;border-top:1px solid rgba(148,163,184,.16);}
 .feat-jump{font-family:'JetBrains Mono',monospace;font-size:10.5px;font-weight:700;color:#F2CD5C;letter-spacing:.04em;}
 html:not(.dark) .feat-jump{color:#00A87A;}
+/* Holographic Lab Hero Band (Robot + Founder Background) */
+.qe-holo-hero{position:relative;overflow:hidden;background-color:#051D26;color:#EDF6FC;}
+.hero-holo-band{
+  margin:18px 0 clamp(22px,3vw,36px);
+  border-radius:26px;
+  border:1px solid rgba(89,217,217,.34);
+  box-shadow:0 26px 68px rgba(2,8,16,.58),0 0 40px rgba(89,217,217,.14),0 0 28px rgba(199,128,249,.12);
+  padding:clamp(26px,3.6vw,48px) clamp(22px,3.4vw,44px);
+}
+.qe-holo-hero-bg{
+  position:absolute;inset:0;
+  background-image:url('/assets/brand/hero-quantum-lab.jpg');
+  background-size:cover;
+  background-position:center 40%;
+  opacity:.52;
+  transform:scale(1.02);
+  pointer-events:none;
+}
+.qe-holo-hero-vignette{
+  position:absolute;inset:0;pointer-events:none;
+  background:
+    linear-gradient(95deg,rgba(5,29,38,.88) 0%,rgba(5,29,38,.70) 48%,rgba(5,29,38,.34) 100%),
+    radial-gradient(ellipse 68% 54% at 72% 48%,rgba(89,217,217,.14),transparent 62%),
+    radial-gradient(ellipse 52% 42% at 18% 20%,rgba(199,128,249,.14),transparent 58%),
+    linear-gradient(180deg,rgba(5,29,38,.44) 0%,rgba(5,29,38,.18) 45%,rgba(5,29,38,.88) 100%);
+}
+.qe-holo-grid{
+  position:absolute;inset:0;pointer-events:none;
+  background-image:
+    linear-gradient(rgba(89,217,217,.06) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(89,217,217,.06) 1px,transparent 1px);
+  background-size:36px 36px;
+  mask-image:radial-gradient(ellipse 85% 75% at 50% 40%,#000 35%,transparent 100%);
+  -webkit-mask-image:radial-gradient(ellipse 85% 75% at 50% 40%,#000 35%,transparent 100%);
+}
+.hero-holo-band .hero{padding:0;gap:clamp(24px,3.5vw,44px);position:relative;z-index:2;}
+.hero-brand-lockup{
+  display:inline-flex;align-items:baseline;gap:8px;flex-wrap:wrap;
+  font-family:var(--qe-display);font-size:clamp(15px,1.6vw,21px);
+  font-weight:900;letter-spacing:.14em;margin-bottom:14px;
+}
+.hero-brand-lockup .bw-q{color:#F4FAFF;}
+.hero-brand-lockup .bw-e{color:#FF8C3B;text-shadow:0 0 18px rgba(255,140,59,.40);}
+.hero-brand-lockup .bw-a{color:#3BD962;text-shadow:0 0 18px rgba(59,217,98,.40);}
+.hero-holo-band h1.hero-title{color:#F4FAFF;}
+.hero-holo-band h1.hero-title .grn{color:#3BD962;}
+.hero-holo-band .hero-sub{color:#C4D9E8;}
+.hero-holo-band .hero-note{color:#9BB6C9;}
+.hero-holo-band .hero-img-light{display:none!important;}
+.hero-holo-band .hero-img-dark{display:block!important;filter:drop-shadow(0 20px 54px rgba(59,217,98,.24)) drop-shadow(0 0 28px rgba(89,217,217,.22));}
+/* Glowing Holographic Terminal CTA */
+.qe-hud-cta{
+  position:relative;display:inline-flex;align-items:center;justify-content:center;gap:.6rem;
+  padding:.84rem 1.45rem;border-radius:10px;
+  font-family:var(--qe-mono);font-size:.82rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;
+  color:#ECF9FF;
+  background:linear-gradient(105deg,rgba(8,34,52,.94) 0%,rgba(14,42,64,.92) 55%,rgba(22,36,68,.94) 100%);
+  border:1px solid rgba(89,217,217,.62);
+  box-shadow:0 0 24px rgba(89,217,217,.26),inset 0 1px 0 rgba(89,217,217,.36);
+  transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease;
+}
+.qe-hud-cta:hover{
+  transform:translateY(-2px);border-color:#3BD962;color:#FFFFFF;
+  box-shadow:0 0 32px rgba(59,217,98,.38),0 0 18px rgba(89,217,217,.32),inset 0 1px 0 rgba(59,217,98,.48);
+}
+.qe-hud-cta--orange{
+  border-color:rgba(255,140,59,.72);
+  background:linear-gradient(100deg,#3BD962 0%,#F2CD5C 48%,#FF8C3B 100%);
+  color:#051D26;font-weight:800;
+  box-shadow:0 10px 28px rgba(255,140,59,.36);
+}
+.qe-hud-cta--orange:hover{
+  border-color:#F2CD5C;color:#051D26;
+  box-shadow:0 14px 36px rgba(255,140,59,.52),0 0 24px rgba(242,205,92,.38);
+}
+/* Glowing 4-Corner-Bracket HUD Window Boxes + Cursor Spotlight Hover */
+.qe-hud-card{
+  position:relative;overflow:hidden;
+  --qe-bracket:#59D9D9;
+  --qe-glow:rgba(89,217,217,.24);
+  --mx:50%;--my:50%;
+  transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease,background .22s ease;
+}
+.qe-hud-card::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:2;
+  background:
+    linear-gradient(to right,var(--qe-bracket) 2px,transparent 2px) 0 0/18px 18px no-repeat,
+    linear-gradient(to bottom,var(--qe-bracket) 2px,transparent 2px) 0 0/18px 18px no-repeat,
+    linear-gradient(to left,var(--qe-bracket) 2px,transparent 2px) 100% 0/18px 18px no-repeat,
+    linear-gradient(to bottom,var(--qe-bracket) 2px,transparent 2px) 100% 0/18px 18px no-repeat,
+    linear-gradient(to right,var(--qe-bracket) 2px,transparent 2px) 0 100%/18px 18px no-repeat,
+    linear-gradient(to top,var(--qe-bracket) 2px,transparent 2px) 0 100%/18px 18px no-repeat,
+    linear-gradient(to left,var(--qe-bracket) 2px,transparent 2px) 100% 100%/18px 18px no-repeat,
+    linear-gradient(to top,var(--qe-bracket) 2px,transparent 2px) 100% 100%/18px 18px no-repeat;
+  opacity:.72;transition:opacity .22s ease,filter .22s ease;
+}
+.qe-hud-card::after{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:0;
+  background:radial-gradient(280px circle at var(--mx) var(--my),var(--qe-glow),transparent 70%);
+  opacity:0;transition:opacity .25s ease;
+}
+.qe-hud-card > *{position:relative;z-index:1;}
+.qe-hud-card:hover{
+  transform:translateY(-4px);
+  border-color:var(--qe-bracket)!important;
+  box-shadow:0 20px 48px rgba(0,0,0,.55),0 0 28px var(--qe-glow),inset 0 1px 0 var(--qe-glow)!important;
+}
+.qe-hud-card:hover::before{opacity:1;filter:drop-shadow(0 0 6px var(--qe-bracket));}
+.qe-hud-card:hover::after{opacity:1;}
+.qe-hud-card.hud-green{--qe-bracket:#3BD962;--qe-glow:rgba(59,217,98,.26);}
+.qe-hud-card.hud-gold{--qe-bracket:#F2CD5C;--qe-glow:rgba(242,205,92,.26);}
+.qe-hud-card.hud-orange{--qe-bracket:#FF8C3B;--qe-glow:rgba(255,140,59,.28);}
+.qe-hud-card.hud-orchid{--qe-bracket:#C780F9;--qe-glow:rgba(199,128,249,.28);}
+.qe-hud-card.hud-cyan{--qe-bracket:#59D9D9;--qe-glow:rgba(89,217,217,.28);}
 </style>
 </head>
 <body>
@@ -1154,89 +1269,100 @@ html:not(.dark) .feat-jump{color:#00A87A;}
 
 <main>
   <div class="wrap">
-    <section class="hero">
-      <div class="hero-copy">
-        <span class="eyebrow"><i></i>Institutional analytics, self-directed</span>
-        <h1 class="hero-title">
-          <span class="line">0DTE options</span>
-          <span class="line">GEX, Vanna &amp;</span>
-          <span class="line"><span class="grn">quantum</span></span>
-          <span class="line">analytics</span>
-        </h1>
-        <p class="hero-sub">Institutional-grade computation on options flow — dealer Greek exposure (GEX, Vanna, Charm), dynamic Kelly position sizing and a 0DTE volatility scanner in one workspace. Educational analytics, not advice.</p>
-        <div class="hero-cta">
-          <a class="btn btn-orange" href="#pricing">Download Desktop Terminal</a>
-          <a class="btn btn-ghost" href="/app.html">Try Free Web Demo</a>
-        </div>
-        <div class="hero-note">
-          <span>GEX · Vanna · Charm</span>
-          <span>0DTE scanner</span>
-          <span>Kelly sizing</span>
-        </div>
-      </div>
+    <section class="hero-holo-band qe-holo-hero" aria-label="QuantumEdge Alpha Holographic Lab Hero">
+      <div class="qe-holo-hero-bg" aria-hidden="true"></div>
+      <div class="qe-holo-hero-vignette" aria-hidden="true"></div>
+      <div class="qe-holo-grid" aria-hidden="true"></div>
 
-      <div class="hero-art" aria-hidden="true">
-        <span class="glyph g-a">&#945;</span>
-        <span class="glyph g-g">&#947;</span>
-        <span class="glyph g-t">&#952;</span>
-        <img class="hero-img hero-img-light" src="/assets/brand/hero-quantum-light.webp?v=2" alt="" width="560" height="560" decoding="async" fetchpriority="high" />
-        <img class="hero-img hero-img-dark" src="/assets/brand/hero-quantum-dark.webp?v=2" alt="" width="560" height="560" decoding="async" />
-        <svg class="hero-electron-overlay" viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <filter id="hero-el-glow" x="-80%" y="-80%" width="260%" height="260%">
-              <feGaussianBlur stdDeviation="3.2" result="blur" />
-              <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
-            </filter>
-          </defs>
-          <!-- Orbit 1: Neon Orchid -->
-          <g transform="translate(200 200) rotate(-62)">
-            <ellipse cx="0" cy="0" rx="176" ry="66" stroke="#C780F9" stroke-opacity="0.34" stroke-width="1.5" stroke-dasharray="6 6" />
-            <g filter="url(#hero-el-glow)">
-              <circle cx="0" cy="0" r="8.5" fill="#C780F9" fill-opacity="0.42" />
-              <circle cx="0" cy="0" r="4.4" fill="#E9D5FF" />
-              <circle cx="0" cy="0" r="2.0" fill="#FFFFFF" />
-              <animateMotion dur="5.8s" begin="-0.5s" repeatCount="indefinite" path="M 176 0 A 176 66 0 1 0 -176 0 A 176 66 0 1 0 176 0 Z" />
+      <div class="hero">
+        <div class="hero-copy">
+          <span class="eyebrow"><i></i>Quantum Lab Holo &middot; Institutional Self-Directed Analytics</span>
+          <div class="hero-brand-lockup" aria-label="Quantum Edge Alpha">
+            <span class="bw-q">QUANTUM</span>
+            <span class="bw-e">EDGE</span>
+            <span class="bw-a">ALPHA</span>
+          </div>
+          <h1 class="hero-title">
+            <span class="line">0DTE options</span>
+            <span class="line">GEX, Vanna &amp;</span>
+            <span class="line"><span class="grn">quantum</span></span>
+            <span class="line">analytics</span>
+          </h1>
+          <p class="hero-sub">Institutional-grade computation on options &amp; futures flow — dealer Greek exposure (GEX, Vanna, Charm &amp; Volga/Vomma), VIX 0–45D term structure, dynamic Kelly sizing and a 0DTE volatility scanner in one workspace. Educational analytics, not advice.</p>
+          <div class="hero-cta">
+            <a class="qe-hud-cta" href="/app.html">&gt; ACCESS TERMINAL : SECURE_LINK</a>
+            <a class="qe-hud-cta qe-hud-cta--orange" href="#pricing">Download Desktop ($199)</a>
+          </div>
+          <div class="hero-note">
+            <span>GEX · Vanna · Charm · Volga</span>
+            <span>VIX 0–45D · 15 Quant Modules</span>
+            <span>Dynamic Kelly sizing</span>
+          </div>
+        </div>
+
+        <div class="hero-art" aria-hidden="true">
+          <span class="glyph g-a">&#945;</span>
+          <span class="glyph g-g">&#947;</span>
+          <span class="glyph g-t">&#952;</span>
+          <img class="hero-img hero-img-light" src="/assets/brand/hero-quantum-light.webp?v=2" alt="" width="560" height="560" decoding="async" fetchpriority="high" />
+          <img class="hero-img hero-img-dark" src="/assets/brand/hero-quantum-dark.webp?v=2" alt="" width="560" height="560" decoding="async" />
+          <svg class="hero-electron-overlay" viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <filter id="hero-el-glow" x="-80%" y="-80%" width="260%" height="260%">
+                <feGaussianBlur stdDeviation="3.2" result="blur" />
+                <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+              </filter>
+            </defs>
+            <!-- Orbit 1: Neon Orchid -->
+            <g transform="translate(200 200) rotate(-62)">
+              <ellipse cx="0" cy="0" rx="176" ry="66" stroke="#C780F9" stroke-opacity="0.34" stroke-width="1.5" stroke-dasharray="6 6" />
+              <g filter="url(#hero-el-glow)">
+                <circle cx="0" cy="0" r="8.5" fill="#C780F9" fill-opacity="0.42" />
+                <circle cx="0" cy="0" r="4.4" fill="#E9D5FF" />
+                <circle cx="0" cy="0" r="2.0" fill="#FFFFFF" />
+                <animateMotion dur="5.8s" begin="-0.5s" repeatCount="indefinite" path="M 176 0 A 176 66 0 1 0 -176 0 A 176 66 0 1 0 176 0 Z" />
+              </g>
+              <g filter="url(#hero-el-glow)">
+                <circle cx="0" cy="0" r="6.5" fill="#C780F9" fill-opacity="0.36" />
+                <circle cx="0" cy="0" r="3.4" fill="#59D9D9" />
+                <circle cx="0" cy="0" r="1.5" fill="#FFFFFF" />
+                <animateMotion dur="5.8s" begin="-3.4s" repeatCount="indefinite" path="M 176 0 A 176 66 0 1 0 -176 0 A 176 66 0 1 0 176 0 Z" />
+              </g>
             </g>
-            <g filter="url(#hero-el-glow)">
-              <circle cx="0" cy="0" r="6.5" fill="#C780F9" fill-opacity="0.36" />
-              <circle cx="0" cy="0" r="3.4" fill="#59D9D9" />
-              <circle cx="0" cy="0" r="1.5" fill="#FFFFFF" />
-              <animateMotion dur="5.8s" begin="-3.4s" repeatCount="indefinite" path="M 176 0 A 176 66 0 1 0 -176 0 A 176 66 0 1 0 176 0 Z" />
+            <!-- Orbit 2: Electric Neon Green -->
+            <g transform="translate(200 200) rotate(28)">
+              <ellipse cx="0" cy="0" rx="178" ry="68" stroke="#3BD962" stroke-opacity="0.36" stroke-width="1.5" stroke-dasharray="8 6" />
+              <g filter="url(#hero-el-glow)">
+                <circle cx="0" cy="0" r="9.0" fill="#3BD962" fill-opacity="0.45" />
+                <circle cx="0" cy="0" r="4.6" fill="#AED911" />
+                <circle cx="0" cy="0" r="2.1" fill="#FFFFFF" />
+                <animateMotion dur="4.9s" begin="-1.2s" repeatCount="indefinite" path="M -178 0 A 178 68 0 1 1 178 0 A 178 68 0 1 1 -178 0 Z" />
+              </g>
+              <g filter="url(#hero-el-glow)">
+                <circle cx="0" cy="0" r="6.5" fill="#3BD962" fill-opacity="0.35" />
+                <circle cx="0" cy="0" r="3.3" fill="#B6F6F3" />
+                <circle cx="0" cy="0" r="1.5" fill="#FFFFFF" />
+                <animateMotion dur="4.9s" begin="-3.65s" repeatCount="indefinite" path="M -178 0 A 178 68 0 1 1 178 0 A 178 68 0 1 1 -178 0 Z" />
+              </g>
             </g>
-          </g>
-          <!-- Orbit 2: Electric Neon Green -->
-          <g transform="translate(200 200) rotate(28)">
-            <ellipse cx="0" cy="0" rx="178" ry="68" stroke="#3BD962" stroke-opacity="0.36" stroke-width="1.5" stroke-dasharray="8 6" />
-            <g filter="url(#hero-el-glow)">
-              <circle cx="0" cy="0" r="9.0" fill="#3BD962" fill-opacity="0.45" />
-              <circle cx="0" cy="0" r="4.6" fill="#AED911" />
-              <circle cx="0" cy="0" r="2.1" fill="#FFFFFF" />
-              <animateMotion dur="4.9s" begin="-1.2s" repeatCount="indefinite" path="M -178 0 A 178 68 0 1 1 178 0 A 178 68 0 1 1 -178 0 Z" />
+            <!-- Orbit 3: Gold / Orange -->
+            <g transform="translate(200 200) rotate(-18)">
+              <ellipse cx="0" cy="0" rx="172" ry="62" stroke="#FF8C3B" stroke-opacity="0.34" stroke-width="1.5" stroke-dasharray="5 7" />
+              <g filter="url(#hero-el-glow)">
+                <circle cx="0" cy="0" r="8.5" fill="#FF8C3B" fill-opacity="0.45" />
+                <circle cx="0" cy="0" r="4.5" fill="#F2CD5C" />
+                <circle cx="0" cy="0" r="2.0" fill="#FFFFFF" />
+                <animateMotion dur="6.4s" begin="-2.1s" repeatCount="indefinite" path="M 172 0 A 172 62 0 1 0 -172 0 A 172 62 0 1 0 172 0 Z" />
+              </g>
+              <g filter="url(#hero-el-glow)">
+                <circle cx="0" cy="0" r="6.5" fill="#59D9D9" fill-opacity="0.38" />
+                <circle cx="0" cy="0" r="3.4" fill="#F2CD5C" />
+                <circle cx="0" cy="0" r="1.5" fill="#FFFFFF" />
+                <animateMotion dur="6.4s" begin="-5.3s" repeatCount="indefinite" path="M 172 0 A 172 62 0 1 0 -172 0 A 172 62 0 1 0 172 0 Z" />
+              </g>
             </g>
-            <g filter="url(#hero-el-glow)">
-              <circle cx="0" cy="0" r="6.5" fill="#3BD962" fill-opacity="0.35" />
-              <circle cx="0" cy="0" r="3.3" fill="#B6F6F3" />
-              <circle cx="0" cy="0" r="1.5" fill="#FFFFFF" />
-              <animateMotion dur="4.9s" begin="-3.65s" repeatCount="indefinite" path="M -178 0 A 178 68 0 1 1 178 0 A 178 68 0 1 1 -178 0 Z" />
-            </g>
-          </g>
-          <!-- Orbit 3: Gold / Orange -->
-          <g transform="translate(200 200) rotate(-18)">
-            <ellipse cx="0" cy="0" rx="172" ry="62" stroke="#FF8C3B" stroke-opacity="0.34" stroke-width="1.5" stroke-dasharray="5 7" />
-            <g filter="url(#hero-el-glow)">
-              <circle cx="0" cy="0" r="8.5" fill="#FF8C3B" fill-opacity="0.45" />
-              <circle cx="0" cy="0" r="4.5" fill="#F2CD5C" />
-              <circle cx="0" cy="0" r="2.0" fill="#FFFFFF" />
-              <animateMotion dur="6.4s" begin="-2.1s" repeatCount="indefinite" path="M 172 0 A 172 62 0 1 0 -172 0 A 172 62 0 1 0 172 0 Z" />
-            </g>
-            <g filter="url(#hero-el-glow)">
-              <circle cx="0" cy="0" r="6.5" fill="#59D9D9" fill-opacity="0.38" />
-              <circle cx="0" cy="0" r="3.4" fill="#F2CD5C" />
-              <circle cx="0" cy="0" r="1.5" fill="#FFFFFF" />
-              <animateMotion dur="6.4s" begin="-5.3s" repeatCount="indefinite" path="M 172 0 A 172 62 0 1 0 -172 0 A 172 62 0 1 0 172 0 Z" />
-            </g>
-          </g>
-        </svg>
+          </svg>
+        </div>
       </div>
     </section>
 
@@ -1369,7 +1495,7 @@ html:not(.dark) .feat-jump{color:#00A87A;}
         <a href="#pricing">Compare Tiers &rarr;</a>
       </div>
       <div class="cards">
-        <article class="card" data-jump-slide="0">
+        <article class="card qe-hud-card hud-green" data-jump-slide="0">
           <div>
             <div class="feat-top">
               <span class="feat-num" style="background:rgba(59,217,98,.16);border-color:rgba(59,217,98,.5);color:#3BD962;">01</span>
@@ -1381,7 +1507,7 @@ html:not(.dark) .feat-jump{color:#00A87A;}
           <div class="feat-foot"><span class="tick">AI Cones · Kelly Sizer</span><span class="feat-jump">View Slide 01 &rarr;</span></div>
         </article>
 
-        <article class="card" data-jump-slide="1">
+        <article class="card qe-hud-card hud-cyan" data-jump-slide="1">
           <div>
             <div class="feat-top">
               <span class="feat-num" style="background:rgba(89,217,217,.16);border-color:rgba(89,217,217,.5);color:#59D9D9;">02</span>
@@ -1393,7 +1519,7 @@ html:not(.dark) .feat-jump{color:#00A87A;}
           <div class="feat-foot"><span class="tick">3D SVI · Mispricing Pins</span><span class="feat-jump">View Slide 02 &rarr;</span></div>
         </article>
 
-        <article class="card card-mint" data-jump-slide="2">
+        <article class="card card-mint qe-hud-card hud-orchid" data-jump-slide="2">
           <div>
             <div class="feat-top">
               <span class="feat-num" style="background:rgba(199,128,249,.18);border-color:rgba(199,128,249,.55);color:#C780F9;">03</span>
@@ -1405,7 +1531,7 @@ html:not(.dark) .feat-jump{color:#00A87A;}
           <div class="feat-foot"><span class="tick">GEX · Vanna · Charm</span><span class="feat-jump">View Slide 03 &rarr;</span></div>
         </article>
 
-        <article class="card" data-jump-slide="3">
+        <article class="card qe-hud-card hud-orange" data-jump-slide="3">
           <div>
             <div class="feat-top">
               <span class="feat-num" style="background:rgba(255,140,59,.18);border-color:rgba(255,140,59,.55);color:#FF8C3B;">04</span>
@@ -1417,7 +1543,7 @@ html:not(.dark) .feat-jump{color:#00A87A;}
           <div class="feat-foot"><span class="tick">HMM · CVaR · Black-Swan</span><span class="feat-jump">View Slide 04 &rarr;</span></div>
         </article>
 
-        <article class="card card-mint" data-jump-slide="4">
+        <article class="card card-mint qe-hud-card hud-gold" data-jump-slide="4">
           <div>
             <div class="feat-top">
               <span class="feat-num" style="background:rgba(242,205,92,.18);border-color:rgba(242,205,92,.55);color:#F2CD5C;">05</span>
@@ -1429,7 +1555,7 @@ html:not(.dark) .feat-jump{color:#00A87A;}
           <div class="feat-foot"><span class="tick">Audit Ledger · CSV</span><span class="feat-jump">View Slide 05 &rarr;</span></div>
         </article>
 
-        <article class="card" data-jump-slide="5">
+        <article class="card qe-hud-card hud-green" data-jump-slide="5">
           <div>
             <div class="feat-top">
               <span class="feat-num" style="background:rgba(59,217,98,.16);border-color:rgba(59,217,98,.5);color:#3BD962;">06</span>
@@ -1441,7 +1567,7 @@ html:not(.dark) .feat-jump{color:#00A87A;}
           <div class="feat-foot"><span class="tick">Composite α Score</span><span class="feat-jump">View Slide 06 &rarr;</span></div>
         </article>
 
-        <article class="card" data-jump-slide="6">
+        <article class="card qe-hud-card hud-green" data-jump-slide="6">
           <div>
             <div class="feat-top">
               <span class="feat-num" style="background:rgba(59,217,98,.16);border-color:rgba(59,217,98,.5);color:#3BD962;">07</span>
@@ -1453,7 +1579,7 @@ html:not(.dark) .feat-jump{color:#00A87A;}
           <div class="feat-foot"><span class="tick">Walk-Forward · MC</span><span class="feat-jump">View Slide 07 &rarr;</span></div>
         </article>
 
-        <article class="card card-mint" data-jump-slide="7">
+        <article class="card card-mint qe-hud-card hud-orchid" data-jump-slide="7">
           <div>
             <div class="feat-top">
               <span class="feat-num" style="background:rgba(199,128,249,.18);border-color:rgba(199,128,249,.55);color:#C780F9;">08</span>
@@ -1465,7 +1591,7 @@ html:not(.dark) .feat-jump{color:#00A87A;}
           <div class="feat-foot"><span class="tick">Multi-Leg · Greeks</span><span class="feat-jump">View Slide 08 &rarr;</span></div>
         </article>
 
-        <article class="card" data-jump-slide="8">
+        <article class="card qe-hud-card hud-orange" data-jump-slide="8">
           <div>
             <div class="feat-top">
               <span class="feat-num" style="background:rgba(255,140,59,.18);border-color:rgba(255,140,59,.55);color:#FF8C3B;">09</span>
@@ -1477,7 +1603,7 @@ html:not(.dark) .feat-jump{color:#00A87A;}
           <div class="feat-foot"><span class="tick">Live Feed · AI Intel</span><span class="feat-jump">View Slide 09 &rarr;</span></div>
         </article>
 
-        <article class="card" data-jump-slide="9">
+        <article class="card qe-hud-card hud-orchid" data-jump-slide="9">
           <div>
             <div class="feat-top">
               <span class="feat-num" style="background:rgba(199,128,249,.18);border-color:rgba(199,128,249,.55);color:#C780F9;">10</span>
@@ -1489,7 +1615,7 @@ html:not(.dark) .feat-jump{color:#00A87A;}
           <div class="feat-foot"><span class="tick">Rolling Matrix · Hedges</span><span class="feat-jump">View Slide 10 &rarr;</span></div>
         </article>
 
-        <article class="card card-mint" data-jump-slide="10">
+        <article class="card card-mint qe-hud-card hud-gold" data-jump-slide="10">
           <div>
             <div class="feat-top">
               <span class="feat-num" style="background:rgba(242,205,92,.18);border-color:rgba(242,205,92,.55);color:#F2CD5C;">11</span>
@@ -1501,7 +1627,7 @@ html:not(.dark) .feat-jump{color:#00A87A;}
           <div class="feat-foot"><span class="tick">IV/RV · 25Δ Skew</span><span class="feat-jump">View Slide 11 &rarr;</span></div>
         </article>
 
-        <article class="card" data-jump-slide="11">
+        <article class="card qe-hud-card hud-orange" data-jump-slide="11">
           <div>
             <div class="feat-top">
               <span class="feat-num" style="background:rgba(255,140,59,.18);border-color:rgba(255,140,59,.55);color:#FF8C3B;">12</span>
@@ -1513,7 +1639,7 @@ html:not(.dark) .feat-jump{color:#00A87A;}
           <div class="feat-foot"><span class="tick">State Engine · Risk Cap</span><span class="feat-jump">View Slide 12 &rarr;</span></div>
         </article>
 
-        <article class="card card-mint" data-jump-slide="12">
+        <article class="card card-mint qe-hud-card hud-cyan" data-jump-slide="12">
           <div>
             <div class="feat-top">
               <span class="feat-num" style="background:rgba(89,217,217,.16);border-color:rgba(89,217,217,.5);color:#59D9D9;">13</span>
@@ -1525,7 +1651,7 @@ html:not(.dark) .feat-jump{color:#00A87A;}
           <div class="feat-foot"><span class="tick">Book Depth · Dark Pool</span><span class="feat-jump">View Slide 13 &rarr;</span></div>
         </article>
 
-        <article class="card" data-jump-slide="13">
+        <article class="card qe-hud-card hud-orchid" data-jump-slide="13">
           <div>
             <div class="feat-top">
               <span class="feat-num" style="background:rgba(199,128,249,.18);border-color:rgba(199,128,249,.55);color:#C780F9;">14</span>
@@ -1537,7 +1663,7 @@ html:not(.dark) .feat-jump{color:#00A87A;}
           <div class="feat-foot"><span class="tick">SVI · Sentiment Ribbon</span><span class="feat-jump">View Slide 14 &rarr;</span></div>
         </article>
 
-        <article class="card" data-jump-slide="14">
+        <article class="card qe-hud-card hud-gold" data-jump-slide="14">
           <div>
             <div class="feat-top">
               <span class="feat-num" style="background:rgba(242,205,92,.18);border-color:rgba(242,205,92,.55);color:#F2CD5C;">15</span>
@@ -1574,7 +1700,7 @@ html:not(.dark) .feat-jump{color:#00A87A;}
       </div>
 
       <div class="qe-pricing-grid">
-        <article class="qe-tier" id="pricing-free">
+        <article class="qe-tier qe-hud-card hud-cyan" id="pricing-free">
           <div>
             <div class="qe-tier-name" style="color:#94A3B8;">Free Web Preview</div>
             <div class="qe-tier-price">$0<small>/ browser</small></div>
@@ -1589,7 +1715,7 @@ html:not(.dark) .feat-jump{color:#00A87A;}
           <a class="qe-tier-cta" href="/app.html">Launch Free Demo &rarr;</a>
         </article>
 
-        <article class="qe-tier" id="pricing-core">
+        <article class="qe-tier qe-hud-card hud-green" id="pricing-core">
           <div>
             <div class="qe-tier-name" style="color:#3BD962;">Core Desktop</div>
             <div class="qe-tier-price">$199<small>one-time</small></div>
@@ -1605,7 +1731,7 @@ html:not(.dark) .feat-jump{color:#00A87A;}
           <button type="button" class="qe-tier-cta green" data-qe-checkout="core">Buy Core Desktop ($199)</button>
         </article>
 
-        <article class="qe-tier featured" id="pricing-pro">
+        <article class="qe-tier featured qe-hud-card hud-orange" id="pricing-pro">
           <span class="qe-tier-badge">Most Popular</span>
           <div>
             <div class="qe-tier-name" style="color:#FF8C3B;">Pro Quant</div>
@@ -1623,7 +1749,7 @@ html:not(.dark) .feat-jump{color:#00A87A;}
           <button type="button" class="qe-tier-cta primary" data-qe-checkout="pro">Start Pro Quant ($79/mo)</button>
         </article>
 
-        <article class="qe-tier" id="pricing-desk">
+        <article class="qe-tier qe-hud-card hud-orchid" id="pricing-desk">
           <div>
             <div class="qe-tier-name" style="color:#C780F9;">Desk / Institutional</div>
             <div class="qe-tier-price">$199<small>/ month</small></div>
@@ -1644,7 +1770,7 @@ html:not(.dark) .feat-jump{color:#00A87A;}
         <span>Before purchasing or downloading, I confirm that I have read and agree to the <a href="/terms.html">Terms of Service</a>, <a href="/privacy.html">Privacy Policy</a>, and <a href="/risk-disclosure.html">Full Risk Disclosure</a>, and understand that QuantumEdge Alpha is quantitative analytics software (not investment advice or a broker-dealer).</span>
       </label>
 
-      <div class="qe-dl-box" id="download-portal">
+      <div class="qe-dl-box qe-hud-card hud-cyan" id="download-portal">
         <div>
           <h3>Already have a license key? Download the Desktop Terminal</h3>
           <p>Enter your QuantumEdge Alpha license key (<code style="color:#F2CD5C;">QEA-XXXX-XXXX-XXXX-XXXX</code>) to verify entitlement and retrieve the signed Windows x64 installer with SHA-256 checksum.</p>
@@ -2094,6 +2220,14 @@ html:not(.dark) .feat-jump{color:#00A87A;}
           }
         }
       });
+    });
+    /* Cursor-tracking spotlight glow on all Holographic HUD window boxes */
+    Array.prototype.slice.call(document.querySelectorAll('.qe-hud-card')).forEach(function(box){
+      box.addEventListener('mousemove', function(ev){
+        var r = box.getBoundingClientRect();
+        box.style.setProperty('--mx', (ev.clientX - r.left) + 'px');
+        box.style.setProperty('--my', (ev.clientY - r.top) + 'px');
+      }, { passive: true });
     });
 
     function openLb(){
