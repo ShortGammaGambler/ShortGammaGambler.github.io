@@ -973,6 +973,17 @@ html:not(.dark) .qe-dl-input{background:#FFFFFF;color:#0F172A;border-color:#94A3
 .thumb-tier.t-free{background:rgba(148,163,184,.2);color:#CBD5E1;border:1px solid rgba(148,163,184,.35);}
 .thumb-tier.t-core{background:rgba(59,217,98,.18);color:#3BD962;border:1px solid rgba(59,217,98,.45);}
 .thumb-tier.t-pro{background:rgba(255,140,59,.18);color:#F2CD5C;border:1px solid rgba(255,140,59,.45);}
+/* 15-Module Core Features Grid (5 rows x 3 cols on desktop) */
+#features .cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;}
+@media (max-width:980px){#features .cards{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media (max-width:600px){#features .cards{grid-template-columns:1fr;}}
+#features .card{cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease;}
+#features .card:hover{transform:translateY(-3px);border-color:rgba(242,205,92,.6)!important;box-shadow:0 14px 34px rgba(199,128,249,.18);}
+.feat-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;}
+.feat-num{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:10px;font-family:'Orbitron',sans-serif;font-size:13px;font-weight:800;border:1px solid rgba(255,255,255,.16);}
+.feat-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:14px;padding-top:10px;border-top:1px solid rgba(148,163,184,.16);}
+.feat-jump{font-family:'JetBrains Mono',monospace;font-size:10.5px;font-weight:700;color:#F2CD5C;letter-spacing:.04em;}
+html:not(.dark) .feat-jump{color:#00A87A;}
 </style>
 </head>
 <body>
@@ -1291,7 +1302,7 @@ html:not(.dark) .qe-dl-input{background:#FFFFFF;color:#0F172A;border-color:#94A3
           <div class="thumb-head"><span class="thumb-title">01 &middot; Chart Terminal</span><span class="thumb-tier t-free">Free</span></div>
         </button>
         <button type="button" class="preview-thumb" data-idx="1">
-          <img src="/assets/previews/terminal-surface.webp?v=3" alt="3D Vol Surface preview" loading="lazy" decoding="async" />
+          <img src="/assets/previews/terminal-surface.webp?v=4" alt="3D Vol Surface preview" loading="lazy" decoding="async" />
           <div class="thumb-head"><span class="thumb-title">02 &middot; 3D Vol Surface</span><span class="thumb-tier t-pro">Pro</span></div>
         </button>
         <button type="button" class="preview-thumb" data-idx="2">
@@ -1343,7 +1354,7 @@ html:not(.dark) .qe-dl-input{background:#FFFFFF;color:#0F172A;border-color:#94A3
           <div class="thumb-head"><span class="thumb-title">14 &middot; Sentiment Radar</span><span class="thumb-tier t-core">Core</span></div>
         </button>
         <button type="button" class="preview-thumb" data-idx="14">
-          <img src="/assets/previews/terminal-drive.webp?v=3" alt="Google Drive Vault preview" loading="lazy" decoding="async" />
+          <img src="/assets/previews/terminal-drive.webp?v=4" alt="Google Drive Vault preview" loading="lazy" decoding="async" />
           <div class="thumb-head"><span class="thumb-title">15 &middot; Drive Vault</span><span class="thumb-tier t-pro">Pro</span></div>
         </button>
       </div>
@@ -1351,44 +1362,191 @@ html:not(.dark) .qe-dl-input{background:#FFFFFF;color:#0F172A;border-color:#94A3
 
     <section class="features" id="features">
       <div class="features-head">
-        <h2 class="section-title">Core Features</h2>
-        <a href="#capabilities">See all capabilities</a>
+        <div>
+          <h2 class="section-title">Core Features &mdash; All 15 Modules</h2>
+          <p class="faq-lede" style="margin-top:8px;">Click any module below to jump straight to its live terminal capture above.</p>
+        </div>
+        <a href="#pricing">Compare Tiers &rarr;</a>
       </div>
       <div class="cards">
-        <article class="card">
-          <div class="card-ico">
-            <img src="/assets/brand/icon-alpha.webp" alt="" width="60" height="60" decoding="async" />
+        <article class="card" data-jump-slide="0">
+          <div>
+            <div class="feat-top">
+              <span class="feat-num" style="background:rgba(59,217,98,.16);border-color:rgba(59,217,98,.5);color:#3BD962;">01</span>
+              <span class="thumb-tier t-free">Free Preview</span>
+            </div>
+            <h3>Chart Terminal &amp; Kelly Execution</h3>
+            <p>Multi-horizon AI forecast cones, 90% probability envelopes, Order Book DOM, sentiment ribbon, and dynamic Quarter-Kelly drawdown guard.</p>
           </div>
-          <h3>Dynamic Kelly Sizing</h3>
-          <p>Blend signal clusters, regime filters and Kelly-fractional sizing into a single risk budget.</p>
-          <span class="tick">Kelly · drawdown caps</span>
+          <div class="feat-foot"><span class="tick">AI Cones · Kelly Sizer</span><span class="feat-jump">View Slide 01 &rarr;</span></div>
         </article>
 
-        <article class="card">
-          <div class="card-ico">
-            <img src="/assets/brand/icon-edge.webp" alt="" width="60" height="60" decoding="async" />
+        <article class="card" data-jump-slide="1">
+          <div>
+            <div class="feat-top">
+              <span class="feat-num" style="background:rgba(89,217,217,.16);border-color:rgba(89,217,217,.5);color:#59D9D9;">02</span>
+              <span class="thumb-tier t-pro">Pro Quant</span>
+            </div>
+            <h3>3D SVI Volatility Surface</h3>
+            <p>Interactive WebGL Gatheral SVI implied-volatility manifold with real-time Durrleman butterfly arbitrage checks, ghost fit, and anomaly pins.</p>
           </div>
-          <h3>Real-Time Options Flow</h3>
-          <p>Streaming quote and chain ingestion keeps exposure surfaces warm between ticks.</p>
-          <span class="tick">Low-latency chain ingest</span>
+          <div class="feat-foot"><span class="tick">3D SVI · Mispricing Pins</span><span class="feat-jump">View Slide 02 &rarr;</span></div>
         </article>
 
-        <article class="card card-mint">
-          <div class="card-ico">
-            <img src="/assets/brand/icon-beta.webp" alt="" width="60" height="60" decoding="async" />
+        <article class="card card-mint" data-jump-slide="2">
+          <div>
+            <div class="feat-top">
+              <span class="feat-num" style="background:rgba(199,128,249,.18);border-color:rgba(199,128,249,.55);color:#C780F9;">03</span>
+              <span class="thumb-tier t-pro">Pro Quant</span>
+            </div>
+            <h3>0DTE AAD-GEX Fusion</h3>
+            <p>Dealer Call/Put walls, Gamma Flip, Vanna pivots, and Charm decay fused with Advance&ndash;Decline GEX tiers and intraday NYSE $ADD / VOLD breadth.</p>
           </div>
-          <h3>GEX, Vanna &amp; Charm</h3>
-          <p>Separate directional beta from volatility and convexity attribution, per book and per strike.</p>
-          <span class="tick">GEX · Vanna · Charm</span>
+          <div class="feat-foot"><span class="tick">GEX · Vanna · Charm</span><span class="feat-jump">View Slide 03 &rarr;</span></div>
         </article>
 
-        <article class="card card-mint">
-          <div class="card-ico">
-            <img src="/assets/brand/icon-synergy.webp" alt="" width="60" height="60" decoding="async" />
+        <article class="card" data-jump-slide="3">
+          <div>
+            <div class="feat-top">
+              <span class="feat-num" style="background:rgba(255,140,59,.18);border-color:rgba(255,140,59,.55);color:#FF8C3B;">04</span>
+              <span class="thumb-tier t-pro">Pro Quant</span>
+            </div>
+            <h3>Stress &amp; Tail-Risk Architecture</h3>
+            <p>2D Spot &times; Volatility Black-Swan stress matrix paired with VIX 0&ndash;45D term structure, 3-state Gaussian HMM decoder, and Simplex CVaR sizing.</p>
           </div>
-          <h3>0DTE Volatility Scanner</h3>
-          <p>Compose scanners, alerts and portfolio rules into repeatable, auditable playbooks.</p>
-          <span class="tick">Playbooks · journal</span>
+          <div class="feat-foot"><span class="tick">HMM · CVaR · Black-Swan</span><span class="feat-jump">View Slide 04 &rarr;</span></div>
+        </article>
+
+        <article class="card card-mint" data-jump-slide="4">
+          <div>
+            <div class="feat-top">
+              <span class="feat-num" style="background:rgba(242,205,92,.18);border-color:rgba(242,205,92,.55);color:#F2CD5C;">05</span>
+              <span class="thumb-tier t-pro">Pro Quant</span>
+            </div>
+            <h3>Portfolio &amp; Trial Edge Scorecard</h3>
+            <p>Local SQLite trade ledger with win rate, profit factor, expectancy, drawdown tracking, calendar PnL heatmaps, and 1-click CSV export.</p>
+          </div>
+          <div class="feat-foot"><span class="tick">Audit Ledger · CSV</span><span class="feat-jump">View Slide 05 &rarr;</span></div>
+        </article>
+
+        <article class="card" data-jump-slide="5">
+          <div>
+            <div class="feat-top">
+              <span class="feat-num" style="background:rgba(59,217,98,.16);border-color:rgba(59,217,98,.5);color:#3BD962;">06</span>
+              <span class="thumb-tier t-core">Core Desktop</span>
+            </div>
+            <h3>Alpha Matrix Scanner</h3>
+            <p>Real-time cross-asset opportunity scanner scoring equities, indices, futures, and crypto for volatility squeezes, breakouts, and gamma flips.</p>
+          </div>
+          <div class="feat-foot"><span class="tick">Composite α Score</span><span class="feat-jump">View Slide 06 &rarr;</span></div>
+        </article>
+
+        <article class="card" data-jump-slide="6">
+          <div>
+            <div class="feat-top">
+              <span class="feat-num" style="background:rgba(59,217,98,.16);border-color:rgba(59,217,98,.5);color:#3BD962;">07</span>
+              <span class="thumb-tier t-pro">Pro Quant</span>
+            </div>
+            <h3>Quant Strategy Lab Backtester</h3>
+            <p>Walk-forward strategy backtesting with realistic fee and slippage friction accounting, equity curves, Sharpe diagnostics, and Monte Carlo envelopes.</p>
+          </div>
+          <div class="feat-foot"><span class="tick">Walk-Forward · MC</span><span class="feat-jump">View Slide 07 &rarr;</span></div>
+        </article>
+
+        <article class="card card-mint" data-jump-slide="7">
+          <div>
+            <div class="feat-top">
+              <span class="feat-num" style="background:rgba(199,128,249,.18);border-color:rgba(199,128,249,.55);color:#C780F9;">08</span>
+              <span class="thumb-tier t-free">Free Preview</span>
+            </div>
+            <h3>Options Payoff Lab</h3>
+            <p>Multi-leg options architect (Iron Condor, Jade Lizard, Butterflies, Calendars, Verticals) with T+0 decay curves, IV shock sliders, and full Greeks.</p>
+          </div>
+          <div class="feat-foot"><span class="tick">Multi-Leg · Greeks</span><span class="feat-jump">View Slide 08 &rarr;</span></div>
+        </article>
+
+        <article class="card" data-jump-slide="8">
+          <div>
+            <div class="feat-top">
+              <span class="feat-num" style="background:rgba(255,140,59,.18);border-color:rgba(255,140,59,.55);color:#FF8C3B;">09</span>
+              <span class="thumb-tier t-core">Core Desktop</span>
+            </div>
+            <h3>Macro News Intelligence</h3>
+            <p>Live aggregated macro headlines and event stream with directional impact scoring, ticker tagging, and Gemini AI briefing synthesis.</p>
+          </div>
+          <div class="feat-foot"><span class="tick">Live Feed · AI Intel</span><span class="feat-jump">View Slide 09 &rarr;</span></div>
+        </article>
+
+        <article class="card" data-jump-slide="9">
+          <div>
+            <div class="feat-top">
+              <span class="feat-num" style="background:rgba(199,128,249,.18);border-color:rgba(199,128,249,.55);color:#C780F9;">10</span>
+              <span class="thumb-tier t-core">Core Desktop</span>
+            </div>
+            <h3>Cross-Asset Correlation Matrix</h3>
+            <p>Rolling correlation heatmap across SPX, QQQ, VIX, TLT, Gold, Oil, and Crypto to surface regime decoupling and cross-asset hedges.</p>
+          </div>
+          <div class="feat-foot"><span class="tick">Rolling Matrix · Hedges</span><span class="feat-jump">View Slide 10 &rarr;</span></div>
+        </article>
+
+        <article class="card card-mint" data-jump-slide="10">
+          <div>
+            <div class="feat-top">
+              <span class="feat-num" style="background:rgba(242,205,92,.18);border-color:rgba(242,205,92,.55);color:#F2CD5C;">11</span>
+              <span class="thumb-tier t-free">Free Preview</span>
+            </div>
+            <h3>Volatility Analysis</h3>
+            <p>Implied vs. realized volatility spreads, IV rank &amp; percentile regimes, 25-delta skew tracking, and variance risk premium (VRP) analytics.</p>
+          </div>
+          <div class="feat-foot"><span class="tick">IV/RV · 25Δ Skew</span><span class="feat-jump">View Slide 11 &rarr;</span></div>
+        </article>
+
+        <article class="card" data-jump-slide="11">
+          <div>
+            <div class="feat-top">
+              <span class="feat-num" style="background:rgba(255,140,59,.18);border-color:rgba(255,140,59,.55);color:#FF8C3B;">12</span>
+              <span class="thumb-tier t-core">Core Desktop</span>
+            </div>
+            <h3>Market Regime Classifier</h3>
+            <p>Systematic regime engine separating pinned mean-reversion, directional gamma squeezes, and tail-expansion states to govern risk sizing.</p>
+          </div>
+          <div class="feat-foot"><span class="tick">State Engine · Risk Cap</span><span class="feat-jump">View Slide 12 &rarr;</span></div>
+        </article>
+
+        <article class="card card-mint" data-jump-slide="12">
+          <div>
+            <div class="feat-top">
+              <span class="feat-num" style="background:rgba(89,217,217,.16);border-color:rgba(89,217,217,.5);color:#59D9D9;">13</span>
+              <span class="thumb-tier t-pro">Pro Quant</span>
+            </div>
+            <h3>Liquidity Heatmap &amp; Dark Pool</h3>
+            <p>D3 price-volume resting book density overlaid with major ATS dark-pool block prints, POC magnets, and institutional entry/exit shelves.</p>
+          </div>
+          <div class="feat-foot"><span class="tick">Book Depth · Dark Pool</span><span class="feat-jump">View Slide 13 &rarr;</span></div>
+        </article>
+
+        <article class="card" data-jump-slide="13">
+          <div>
+            <div class="feat-top">
+              <span class="feat-num" style="background:rgba(199,128,249,.18);border-color:rgba(199,128,249,.55);color:#C780F9;">14</span>
+              <span class="thumb-tier t-core">Core Desktop</span>
+            </div>
+            <h3>Sentiment Radar</h3>
+            <p>Multi-factor sentiment gauges, intensity ribbons, and predictive crowd-positioning heatmaps to flag volatility shocks and contrarian extremes.</p>
+          </div>
+          <div class="feat-foot"><span class="tick">SVI · Sentiment Ribbon</span><span class="feat-jump">View Slide 14 &rarr;</span></div>
+        </article>
+
+        <article class="card" data-jump-slide="14">
+          <div>
+            <div class="feat-top">
+              <span class="feat-num" style="background:rgba(242,205,92,.18);border-color:rgba(242,205,92,.55);color:#F2CD5C;">15</span>
+              <span class="thumb-tier t-pro">Pro Quant</span>
+            </div>
+            <h3>Quantum Edge Alpha Drive Vault</h3>
+            <p>One-click private Google Drive sync for trade journals, CSV scorecards, quant snapshots, and workspace backups with in-place file inspection.</p>
+          </div>
+          <div class="feat-foot"><span class="tick">Cloud Vault · Sync</span><span class="feat-jump">View Slide 15 &rarr;</span></div>
         </article>
       </div>
     </section>
@@ -1757,7 +1915,7 @@ html:not(.dark) .qe-dl-input{background:#FFFFFF;color:#0F172A;border-color:#94A3
         pills: [['Free Preview', 'pill-teal'], ['AI Forecast Cones', 'pill-ice'], ['DOM & Paper Desk', 'pill-violet']]
       },
       {
-        src: '/assets/previews/terminal-surface.webp?v=3',
+        src: '/assets/previews/terminal-surface.webp?v=4',
         route: 'QuantumEdge Alpha Desktop · 02 / 15 · 3D Vol Surface',
         title: '02. 3D Volatility Surface — Gatheral SVI Arbitrage Manifold',
         alt: 'QuantumEdge Alpha 3D Gatheral SVI volatility surface with Durrleman butterfly and Roger Lee wing diagnostics',
@@ -1861,7 +2019,7 @@ html:not(.dark) .qe-dl-input{background:#FFFFFF;color:#0F172A;border-color:#94A3
         pills: [['Core Desktop ($199)', 'pill-teal'], ['Sentiment Ribbon', 'pill-violet'], ['Contrarian Extremes', 'pill-cobalt']]
       },
       {
-        src: '/assets/previews/terminal-drive.webp?v=3',
+        src: '/assets/previews/terminal-drive.webp?v=4',
         route: 'QuantumEdge Alpha Desktop · 15 / 15 · Google Drive Vault',
         title: '15. Google Drive Vault — Trade Journal & Snapshot Archiving',
         alt: 'QuantumEdge Alpha Google Drive Vault for syncing trade journals, CSV scorecards, and quant snapshots',
@@ -1924,6 +2082,18 @@ html:not(.dark) .qe-dl-input{background:#FFFFFF;color:#0F172A;border-color:#94A3
     });
     thumbs.forEach(function(b){
       b.addEventListener('click', function(){ select(Number(b.getAttribute('data-idx') || 0)); });
+    });
+    Array.prototype.slice.call(document.querySelectorAll('[data-jump-slide]')).forEach(function(card){
+      card.addEventListener('click', function(){
+        var idx = Number(card.getAttribute('data-jump-slide'));
+        if(!isNaN(idx)){
+          select(idx);
+          var previewEl = document.getElementById('preview');
+          if(previewEl && previewEl.scrollIntoView){
+            previewEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        }
+      });
     });
 
     function openLb(){

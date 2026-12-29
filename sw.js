@@ -1,5 +1,5 @@
 /* QuantumEdge Alpha + AXIOM QUANTUM lightweight network-first PWA service worker */
-const CACHE_NAME = 'qea-terminal-v8';
+const CACHE_NAME = 'qea-terminal-v9';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(self.skipWaiting());
