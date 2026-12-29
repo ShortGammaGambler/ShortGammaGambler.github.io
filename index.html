@@ -915,6 +915,49 @@ html.dark .preview-thumb.is-active span{color:#F2CD5C;}
   ]
 }
 </script>
+<style id="qe-pricing-styles">
+.qe-pricing{padding:72px 0 44px;position:relative;}
+.qe-pricing-head{text-align:center;max-width:740px;margin:0 auto 36px;}
+.qe-pricing-eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#F2CD5C;padding:5px 12px;border-radius:999px;border:1px solid rgba(242,205,92,.35);background:rgba(242,205,92,.08);margin-bottom:14px;}
+.qe-pricing-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;align-items:stretch;}
+@media (max-width:1120px){.qe-pricing-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media (max-width:640px){.qe-pricing-grid{grid-template-columns:1fr;}}
+.qe-tier{position:relative;display:flex;flex-direction:column;justify-content:space-between;border-radius:18px;padding:24px 20px;background:rgba(7,30,43,.84);border:1px solid rgba(148,163,184,.22);backdrop-filter:blur(10px);transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease;}
+html:not(.dark) .qe-tier{background:#FFFFFF;border-color:#CBD5E1;color:#0F172A;box-shadow:0 10px 30px rgba(15,23,42,.06);}
+.qe-tier:hover{transform:translateY(-3px);border-color:rgba(199,128,249,.55);}
+.qe-tier.featured{border-color:rgba(255,140,59,.75);box-shadow:0 14px 40px rgba(255,140,59,.16);background:linear-gradient(180deg,rgba(19,31,66,.95),rgba(11,24,42,.95));}
+html:not(.dark) .qe-tier.featured{background:linear-gradient(180deg,#FFFBF5,#FFFFFF);border-color:#FF8C3B;}
+.qe-tier-badge{position:absolute;top:-11px;right:16px;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:4px 10px;border-radius:999px;color:#051D26;background:linear-gradient(90deg,#3BD962,#F2CD5C,#FF8C3B);}
+.qe-tier-name{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;}
+.qe-tier-price{font-family:'Orbitron',sans-serif;font-size:32px;font-weight:800;margin:10px 0 4px;line-height:1.1;color:#FFFFFF;}
+html:not(.dark) .qe-tier-price{color:#0A2540;}
+.qe-tier-price small{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:500;color:#94A3B8;margin-left:4px;}
+.qe-tier-sub{font-size:12.5px;color:#94A3B8;margin:0 0 16px;min-height:36px;line-height:1.45;}
+.qe-tier-list{list-style:none;padding:0;margin:0 0 22px;display:flex;flex-direction:column;gap:9px;font-size:12.5px;color:#CBD5E1;line-height:1.45;}
+html:not(.dark) .qe-tier-list{color:#334155;}
+.qe-tier-list li{display:flex;align-items:flex-start;gap:8px;}
+.qe-tier-list li::before{content:"✓";font-weight:800;color:#3BD962;flex-shrink:0;}
+.qe-tier-cta{display:inline-flex;align-items:center;justify-content:center;width:100%;padding:11px 14px;border-radius:10px;font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;text-decoration:none;border:1px solid rgba(148,163,184,.35);color:#FFFFFF;background:rgba(15,23,42,.8);cursor:pointer;transition:filter .15s ease,transform .15s ease;}
+html:not(.dark) .qe-tier-cta{background:#0A2540;color:#FFFFFF;border-color:#0A2540;}
+.qe-tier-cta:hover{filter:brightness(1.12);transform:translateY(-1px);}
+.qe-tier-cta.primary{background:linear-gradient(90deg,#3BD962 0%,#F2CD5C 50%,#FF8C3B 100%);color:#051D26;border:none;}
+.qe-tier-cta.green{background:linear-gradient(90deg,#3BD962,#10B981);color:#051D26;border:none;}
+.qe-clickwrap{margin:18px auto 0;max-width:780px;display:flex;align-items:flex-start;gap:10px;padding:12px 16px;border-radius:12px;background:rgba(5,29,38,.75);border:1px solid rgba(242,205,92,.32);font-size:12px;color:#CBD5E1;line-height:1.5;}
+html:not(.dark) .qe-clickwrap{background:#F8FAFC;color:#334155;border-color:#CBD5E1;}
+.qe-clickwrap input{margin-top:3px;accent-color:#3BD962;cursor:pointer;}
+.qe-clickwrap a{color:#F2CD5C;text-decoration:underline;}
+html:not(.dark) .qe-clickwrap a{color:#00A87A;}
+.qe-dl-box{margin-top:26px;padding:24px;border-radius:16px;background:linear-gradient(90deg,rgba(7,34,52,.92),rgba(20,30,64,.92),rgba(30,25,62,.92));border:1px solid rgba(199,128,249,.4);display:grid;grid-template-columns:1.2fr 1fr;gap:20px;align-items:center;}
+html:not(.dark) .qe-dl-box{background:#F8FAFC;border-color:#CBD5E1;color:#0F172A;}
+@media (max-width:860px){.qe-dl-box{grid-template-columns:1fr;}}
+.qe-dl-box h3{margin:0 0 6px;font-size:18px;color:#FFFFFF;}
+html:not(.dark) .qe-dl-box h3{color:#0A2540;}
+.qe-dl-box p{margin:0;font-size:13px;color:#94A3B8;line-height:1.5;}
+.qe-dl-form{display:flex;gap:10px;flex-wrap:wrap;}
+.qe-dl-input{flex:1;min-width:210px;padding:11px 13px;border-radius:10px;border:1px solid rgba(148,163,184,.35);background:rgba(5,23,34,.9);color:#FFFFFF;font-family:'JetBrains Mono',monospace;font-size:12.5px;}
+html:not(.dark) .qe-dl-input{background:#FFFFFF;color:#0F172A;border-color:#94A3B8;}
+.qe-dl-status{grid-column:1 / -1;font-family:'JetBrains Mono',monospace;font-size:12px;margin-top:4px;min-height:18px;}
+</style>
 </head>
 <body>
 <div class="sky" aria-hidden="true"></div>
@@ -930,8 +973,8 @@ html.dark .preview-thumb.is-active span{color:#F2CD5C;}
       <div class="nav-links">
         <a href="#preview">Live Preview</a>
         <a href="#features">Technology</a>
-        <a href="/app.html">Solutions</a>
-        <a href="#capabilities">Research</a>
+        <a href="#pricing">Pricing &amp; Download</a>
+        <a href="/app.html">Free Demo</a>
         <a href="#about">About Us</a>
       </div>
       <div class="nav-actions">
@@ -959,8 +1002,8 @@ html.dark .preview-thumb.is-active span{color:#F2CD5C;}
         </h1>
         <p class="hero-sub">Institutional-grade computation on options flow — dealer Greek exposure (GEX, Vanna, Charm), dynamic Kelly position sizing and a 0DTE volatility scanner in one workspace. Educational analytics, not advice.</p>
         <div class="hero-cta">
-          <a class="btn btn-orange" href="/app.html">Get Started</a>
-          <a class="btn btn-ghost" href="#features">Explore Platform</a>
+          <a class="btn btn-orange" href="#pricing">Download Desktop Terminal</a>
+          <a class="btn btn-ghost" href="/app.html">Try Free Web Demo</a>
         </div>
         <div class="hero-note">
           <span>GEX · Vanna · Charm</span>
@@ -1103,10 +1146,174 @@ html.dark .preview-thumb.is-active span{color:#F2CD5C;}
           <div class="stat"><b>0DTE</b><span>Vol scanner</span></div>
           <div class="stat"><b>1</b><span>Risk budget</span></div>
         </div>
-        <a class="btn btn-green" href="/app.html">Open the platform</a>
+        <a class="btn btn-green" href="/app.html">Try Free Web Demo</a>
       </div>
     </section>
 
+    <section class="qe-pricing" id="pricing">
+      <div class="qe-pricing-head">
+        <span class="qe-pricing-eyebrow">Hybrid Desktop Licensing &middot; BYOK Local Execution</span>
+        <h2 class="section-title">Choose your QuantumEdge Alpha tier</h2>
+        <p class="faq-lede">Explore the simulated web preview free, own the Core Windows desktop terminal with a one-time license, or unlock all 15 institutional derivatives &amp; AI modules with Pro Quant or Desk.</p>
+      </div>
+
+      <div class="qe-pricing-grid">
+        <article class="qe-tier" id="pricing-free">
+          <div>
+            <div class="qe-tier-name" style="color:#94A3B8;">Free Web Preview</div>
+            <div class="qe-tier-price">$0<small>/ browser</small></div>
+            <p class="qe-tier-sub">Simulated &amp; replay market data in your browser. Explore the terminal workspace before purchasing.</p>
+            <ul class="qe-tier-list">
+              <li>Interactive Chart Terminal (Simulated Data)</li>
+              <li>Options Strategy Payoff Simulator</li>
+              <li>Volatility Analysis Workspace</li>
+              <li>No installation or credit card required</li>
+            </ul>
+          </div>
+          <a class="qe-tier-cta" href="/app.html">Launch Free Demo &rarr;</a>
+        </article>
+
+        <article class="qe-tier" id="pricing-core">
+          <div>
+            <div class="qe-tier-name" style="color:#3BD962;">Core Desktop</div>
+            <div class="qe-tier-price">$199<small>one-time</small></div>
+            <p class="qe-tier-sub">Lifetime license for the native Windows (.exe) desktop app on 1 device. Bring Your Own API Keys (BYOK).</p>
+            <ul class="qe-tier-list">
+              <li>Native Windows Desktop Installer (.exe)</li>
+              <li>BYOK Live Feeds (Alpaca, Tradier, Crypto)</li>
+              <li>Alpha Matrix Scanner &amp; Market Regimes</li>
+              <li>Cross Correlation, Macro News &amp; Sentiment</li>
+              <li>Custom Alerts &amp; Private Local SQLite Store</li>
+            </ul>
+          </div>
+          <button type="button" class="qe-tier-cta green" data-qe-checkout="core">Buy Core Desktop ($199)</button>
+        </article>
+
+        <article class="qe-tier featured" id="pricing-pro">
+          <span class="qe-tier-badge">Most Popular</span>
+          <div>
+            <div class="qe-tier-name" style="color:#FF8C3B;">Pro Quant</div>
+            <div class="qe-tier-price">$79<small>/ month</small></div>
+            <p class="qe-tier-sub">Full 15-module institutional derivatives, GEX &amp; AI suite across up to 2 Windows devices ($790/yr).</p>
+            <ul class="qe-tier-list">
+              <li>Everything in Core Desktop (2 devices)</li>
+              <li>Zero-DTE Fusion (GEX, Vanna, Charm, AD-GEX)</li>
+              <li>Stress &amp; Risk (2D Black-Swan, CVaR, HMM)</li>
+              <li>3D SVI Volatility Surface &amp; Liquidity Heatmap</li>
+              <li>Quant Strategy Backtester &amp; Trial Scorecard</li>
+              <li>Gemini Copilot (BYOK) &amp; Trade CSV / Drive Vault</li>
+            </ul>
+          </div>
+          <button type="button" class="qe-tier-cta primary" data-qe-checkout="pro">Start Pro Quant ($79/mo)</button>
+        </article>
+
+        <article class="qe-tier" id="pricing-desk">
+          <div>
+            <div class="qe-tier-name" style="color:#C780F9;">Desk / Institutional</div>
+            <div class="qe-tier-price">$199<small>/ month</small></div>
+            <p class="qe-tier-sub">Multi-seat deployment for trading desks &amp; serious systematic operators (up to 5 seats, $1,990/yr).</p>
+            <ul class="qe-tier-list">
+              <li>Everything in Pro Quant (up to 5 seats)</li>
+              <li>Broker Execution Bridge &amp; Stage-Only Routing</li>
+              <li>Telegram / Signal / ntfy.sh Webhook Alerts</li>
+              <li>Priority Release Builds &amp; Desk Support</li>
+            </ul>
+          </div>
+          <button type="button" class="qe-tier-cta" data-qe-checkout="desk" style="border-color:rgba(199,128,249,.6);color:#E9D5FF;">Start Desk ($199/mo)</button>
+        </article>
+      </div>
+
+      <label class="qe-clickwrap">
+        <input type="checkbox" id="qe-terms-agree" />
+        <span>Before purchasing or downloading, I confirm that I have read and agree to the <a href="/terms.html">Terms of Service</a>, <a href="/privacy.html">Privacy Policy</a>, and <a href="/risk-disclosure.html">Full Risk Disclosure</a>, and understand that QuantumEdge Alpha is quantitative analytics software (not investment advice or a broker-dealer).</span>
+      </label>
+
+      <div class="qe-dl-box" id="download-portal">
+        <div>
+          <h3>Already have a license key? Download the Desktop Terminal</h3>
+          <p>Enter your QuantumEdge Alpha license key (<code style="color:#F2CD5C;">QEA-XXXX-XXXX-XXXX-XXXX</code>) to verify entitlement and retrieve the signed Windows x64 installer with SHA-256 checksum.</p>
+        </div>
+        <form class="qe-dl-form" id="qe-download-form">
+          <input type="text" class="qe-dl-input" id="qe-license-key-input" placeholder="QEA-XXXX-XXXX-XXXX-XXXX" autocomplete="off" required />
+          <button type="submit" class="qe-tier-cta primary" style="width:auto;padding:11px 18px;">Verify &amp; Download</button>
+        </form>
+        <div class="qe-dl-status" id="qe-download-status" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <script>
+      (function () {
+        // Plug in your live Lemon Squeezy or Stripe Payment Links once created:
+        var QE_CHECKOUT_URLS = {
+          core: '',
+          pro: '',
+          desk: ''
+        };
+        var API_BASE = 'https://api.quantumedgealpha.com';
+        var termsBox = document.getElementById('qe-terms-agree');
+        var statusEl = document.getElementById('qe-download-status');
+
+        document.querySelectorAll('[data-qe-checkout]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var tier = btn.getAttribute('data-qe-checkout');
+            if (termsBox && !termsBox.checked) {
+              termsBox.focus();
+              if (statusEl) {
+                statusEl.style.color = '#F2CD5C';
+                statusEl.textContent = 'Please check the Terms of Service & Risk Disclosure agreement box above before proceeding to checkout.';
+              }
+              return;
+            }
+            var url = QE_CHECKOUT_URLS[tier];
+            if (url) {
+              window.open(url, '_blank', 'noopener,noreferrer');
+            } else {
+              var subj = encodeURIComponent('QuantumEdge Alpha ' + tier.toUpperCase() + ' Desktop License Request');
+              var body = encodeURIComponent('Hi QuantumEdge Alpha team,\n\nI would like to purchase the ' + tier.toUpperCase() + ' desktop terminal license and receive my license key & Windows installer link.\n');
+              window.location.href = 'mailto:support@quantumedgealpha.com?subject=' + subj + '&body=' + body;
+            }
+          });
+        });
+
+        var form = document.getElementById('qe-download-form');
+        var input = document.getElementById('qe-license-key-input');
+        if (form && input && statusEl) {
+          form.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            if (termsBox && !termsBox.checked) {
+              statusEl.style.color = '#F2CD5C';
+              statusEl.textContent = 'Please agree to the Terms of Service & Risk Disclosure box above before downloading.';
+              return;
+            }
+            var key = input.value.trim().toUpperCase();
+            if (!key) return;
+            statusEl.style.color = '#94A3B8';
+            statusEl.textContent = 'Verifying license key with api.quantumedgealpha.com...';
+            try {
+              var res = await fetch(API_BASE + '/api/license/download', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ licenseKey: key, platform: 'win32-x64' })
+              });
+              var data = await res.json();
+              if (!res.ok || !data.success || !data.release) {
+                statusEl.style.color = '#FB7185';
+                statusEl.textContent = data.error || 'Unable to verify license key.';
+                return;
+              }
+              statusEl.style.color = '#3BD962';
+              statusEl.innerHTML =
+                'Verified (' + (data.license && data.license.tier ? data.license.tier.toUpperCase() : 'PAID') + ') &middot; ' +
+                '<a href="' + data.release.downloadUrl + '" style="color:#F2CD5C;text-decoration:underline;font-weight:700;" rel="noopener noreferrer">Download ' + data.release.filename + ' (v' + data.release.version + ')</a>' +
+                ' &middot; SHA-256: <span style="color:#CBD5E1;">' + data.release.sha256.slice(0, 16) + '&hellip;</span>';
+            } catch (err) {
+              statusEl.style.color = '#FB7185';
+              statusEl.textContent = 'Could not reach license server (' + API_BASE + '). Deploy cloudflare-api first or contact support@quantumedgealpha.com.';
+            }
+          });
+        }
+      })();
+    </script>
 
     <section class="faq" id="faq">
         <h2 class="section-title">Questions traders actually ask</h2>
